@@ -8,6 +8,7 @@ import { StateIcon } from './Table'
 import { track } from '../analytics'
 import { Sister } from './Sister'
 import { hopOut, trackReply } from '../share'
+import { closePortal, offerPortal } from '../portalHook'
 
 type Props = {
   el: El; lang: Lang; accent: Accent; phone: boolean; origin: DOMRect | null; state: State; starred: boolean
@@ -30,6 +31,8 @@ export function Detail(p: Props) {
   const lastFocus = useRef<Element | null>(null)
   const [slide, setSlide] = useState<'' | 'l' | 'r'>('')
 
+  // silicon's symbol leads to smash (portalHook.ts); another element or the card closing sends its label away
+  useEffect(() => closePortal, [el.z])
   useEffect(() => { let on = true; void loadDetail().then(all => on && setD(all[el.z])); return () => { on = false } }, [el.z])
 
   // ---- open animation ----
@@ -154,7 +157,7 @@ export function Detail(p: Props) {
         <div className="dt-back">
           {p.phone ? <div className="grab" aria-hidden="true" /> : null}
           <div className="dt-top">
-            <div className="dt-badge" ref={badge}><span className="num">{el.z}</span><span className="sym">{el.s}</span></div>
+            <div className="dt-badge" ref={badge} onClick={el.z === 14 ? () => offerPortal(badge.current!, card.current!.querySelector<HTMLElement>('.dt-back')!, lang) : undefined}><span className="num">{el.z}</span><span className="sym">{el.s}</span></div>
             <div className="dt-title">
               <h2 id="dt-title" lang="en">{bothNames(el)}</h2>
               <div className="dt-sub"><Respell rs={el.rs[accent === 'us' ? 0 : 1]} /><span className="helper"><span className="zh-ch">{el.zh}</span> <span className="py">{el.py}</span> · <span className="st-cat"><i style={{ background: cat.hex }} />{lang === 'zh' ? cat.zh : cat.en}</span></span></div>
