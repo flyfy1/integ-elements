@@ -73,7 +73,7 @@ kbd { font: 12px var(--ui); padding: 1px 6px; border: 1px solid var(--line); bor
 .d-head { height: 56px; display: flex; align-items: center; gap: 18px; padding: 0 32px; border-bottom: 1px solid #ffffff0a; background: linear-gradient(#070b14ee, #070b14aa); position: relative; z-index: 20; }
 .brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none !important; flex: none; }
 .brand-t { display: flex; flex-direction: column; line-height: 1.1; }
-.brand-t b { font-size: 16px; letter-spacing: -.01em; }
+.brand-t b, .brand-t h1 { margin: 0; font-size: 16px; font-weight: 700; line-height: inherit; letter-spacing: -.01em; }
 .brand-t span { font-size: 11px; color: var(--muted); font-family: var(--zh); }
 .tabs { display: flex; gap: 2px; padding: 3px; border-radius: 12px; background: #0b1120; border: 1px solid #ffffff0d; }
 .tabs a { height: 32px; padding: 0 14px; display: grid; place-items: center; border-radius: 9px; color: var(--muted); font-size: 14px; font-weight: 500; text-decoration: none; transition: background-color .2s var(--out), color .2s; }
@@ -304,7 +304,7 @@ kbd { font: 12px var(--ui); padding: 1px 6px; border: 1px solid var(--line); bor
 .dt-badge .sym { font-size: 24px; font-weight: 650; color: color-mix(in srgb, var(--c) 80%, white); }
 .dt-badge .num { position: absolute; top: 4px; left: 6px; font-size: 10px; color: #c2cbe0; }
 .dt-title { flex: 1; min-width: 0; }
-.dt-title h2 { margin: 0; font-size: 34px; letter-spacing: -.02em; line-height: 1.15; }
+.dt-title h1 { margin: 0; font-size: 34px; letter-spacing: -.02em; line-height: 1.15; }
 .dt-sub { display: flex; align-items: center; gap: 8px; margin-top: 4px; font-size: 14px; color: #cdd6ec; flex-wrap: wrap; }
 .dt-sub .zh-ch { font-size: 14px; }
 .dt-sub .respell { font-size: 17px; color: var(--text); }
@@ -483,7 +483,13 @@ kbd { font: 12px var(--ui); padding: 1px 6px; border: 1px solid var(--line); bor
 .p-head { position: relative; display: flex; align-items: center; gap: 2px; padding: 0 4px 0 10px; border-bottom: 1px solid #ffffff0a; z-index: 30; }
 .p-head .logo { display: grid; place-items: center; width: 36px; height: 40px; flex: none; }
 .p-head .tabs { margin-right: auto; margin-left: 4px; padding: 2px; }
-.p-head .tabs a { height: 30px; padding: 0 8px; font-size: 13px; }
+.p-head .tabs { position: relative; isolation: isolate; align-self: stretch; align-items: center; background: none; border: 0; padding: 0 2px; }
+.p-head .tabs::before { content: ''; position: absolute; inset: 5px 0; z-index: -1; border-radius: 12px; background: #0b1120; border: 1px solid #ffffff0d; }
+.p-head .tabs a { position: relative; height: 44px; padding: 0 8px; font-size: 13px; }
+.p-head .tabs a.on { background: none; box-shadow: none; }
+.p-head .tabs a.on::before { content: ''; position: absolute; inset: 7px 0; z-index: -1; border-radius: 9px; background: var(--surface-2); box-shadow: inset 0 0 0 1px #ffffff12; }
+.p-main { display: contents; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .app.phone { overflow-x: hidden; max-width: 100vw; grid-template-columns: minmax(0, 1fr); }
 .p-head { min-width: 0; }
 .p-head .icon-btn { width: 34px; height: 44px; }
@@ -562,7 +568,7 @@ kbd { font: 12px var(--ui); padding: 1px 6px; border: 1px solid var(--line); bor
 .dt-wrap.phone .dt-back { border-radius: 22px 22px 0 0; inset: 0; }
 .dt-wrap.phone .grab { width: 40px; height: 5px; border-radius: 4px; background: #3b4766; margin: 8px auto 0; flex: none; }
 .dt-wrap.phone .dt-top { padding: 8px 8px 10px 14px; gap: 10px; touch-action: none; }
-.dt-wrap.phone .dt-title h2 { font-size: 28px; }
+.dt-wrap.phone .dt-title h1 { font-size: 28px; }
 .dt-wrap.phone .dt-hero { margin-top: 14px; }
 .dt-wrap.phone .dt-hero .pic { width: 58%; }
 .dt-wrap.phone .dt-scroll { display: block; padding: 12px 14px 8px; }

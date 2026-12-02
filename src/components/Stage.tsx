@@ -123,7 +123,7 @@ export function Stage({ el, lang, accent, onPlay, onAccent, onDetails }: Props) 
       <div className="stage welcome">
         <div className="wl-mark" aria-hidden="true"><span>Og</span><i /><i /><i /></div>
         <div>
-          <h1 className="wl-title">{t(lang, 'title')}</h1>
+          <h2 className="wl-title">{t(lang, 'title')}</h2>
           <p className="wl-sub">{t(lang, 'tagline')}</p>
           <p className="wl-hint"><span className="pulse-dot" />{t(lang, 'tapAny')}</p>
         </div>

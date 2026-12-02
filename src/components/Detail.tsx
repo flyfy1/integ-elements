@@ -159,7 +159,7 @@ export function Detail(p: Props) {
           <div className="dt-top">
             <div className="dt-badge" ref={badge} onClick={el.z === 14 ? () => offerPortal(badge.current!, card.current!.querySelector<HTMLElement>('.dt-back')!, lang) : undefined}><span className="num">{el.z}</span><span className="sym">{el.s}</span></div>
             <div className="dt-title">
-              <h2 id="dt-title" lang="en">{bothNames(el)}</h2>
+              <h1 id="dt-title" lang="en">{bothNames(el)}</h1>
               <div className="dt-sub"><Respell rs={el.rs[accent === 'us' ? 0 : 1]} /><span className="helper"><span className="zh-ch">{el.zh}</span> <span className="py">{el.py}</span> · <span className="st-cat"><i style={{ background: cat.hex }} />{lang === 'zh' ? cat.zh : cat.en}</span></span></div>
             </div>
             <button type="button" className={`icon-btn star${p.starred ? ' on' : ''}`} onClick={p.onStar} aria-pressed={p.starred} aria-label={t(lang, 'star')}>

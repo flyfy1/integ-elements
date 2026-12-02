@@ -304,6 +304,7 @@ export default function App() {
     return (
       <div className={`app phone mode-${mode}`}>
         <header className="p-head">
+          {det ? null : <h1 className="sr-only">{t(lang, 'title')}</h1>}
           <a className="logo" href={lang === 'zh' ? '/zh/' : '/'} onClick={ev => { ev.preventDefault(); go('explore') }} aria-label={t(lang, 'title')}><LogoMark /></a>
           {tabs}
           <button type="button" className="icon-btn" aria-label={t(lang, 'searchShort')} onClick={() => { setSearchOpen(true); setTimeout(() => document.querySelector<HTMLInputElement>('.search input')?.focus(), 0) }}>
@@ -318,7 +319,7 @@ export default function App() {
           {searchOpen ? <div className="p-search">{searchBox}<button type="button" className="linkish" onClick={() => { setQ(''); setSearchOpen(false) }}>{t(lang, 'close')}</button></div> : null}
         </header>
         {showTable ? (
-          <>
+          <main className="p-main">
             <div className="p-mini"><MiniMap dim={dim} scroller={scroller} sel={sel} pulse={pulse} /></div>
             <div className="p-band">
               <div className="p-scroll" ref={scroller}>{tableEl}</div>
@@ -326,7 +327,7 @@ export default function App() {
             <div className="p-bar">
               {mode === 'quiz' ? quizSlot() : <PhoneBar el={selEl} lang={lang} accent={accent} onPlay={k => selEl && playEl(selEl, accent, k, 'stage', performance.now())} onOpen={() => sel && openDetail(sel, table.current?.tile(sel)?.getBoundingClientRect() ?? null)} heardN={heardN} />}
             </div>
-          </>
+          </main>
         ) : (
           <main className="p-page">{mode === 'tricky' ? <Tricky lang={lang} accent={accent} onPlay={e => playEl(e, accent, 'name', 'tricky', performance.now())} onOpen={e => openDetail(e.z, null)} /> : mode === 'practice' ? <Practice lang={lang} accent={accent} onAccent={switchAccent} onPlay={(e, k) => playEl(e, accent, k, 'practice', performance.now())} onOpen={e => openDetail(e.z, null)} /> : <About lang={lang} onReset={resetProgress} />}</main>
         )}
@@ -362,7 +363,7 @@ export default function App() {
     <div className={`app desk mode-${mode}`}>
       <header className="d-head">
         <a className="brand" href={lang === 'zh' ? '/zh/' : '/'} onClick={ev => { ev.preventDefault(); go('explore') }}>
-          <LogoMark /><span className="brand-t"><b>{t(lang, 'title')}</b><span>{lang === 'zh' ? 'Say the Elements' : '元素怎么读'}</span></span>
+          <LogoMark /><div className="brand-t">{det ? <b>{t(lang, 'title')}</b> : <h1>{t(lang, 'title')}</h1>}<span>{lang === 'zh' ? 'Say the Elements' : '元素怎么读'}</span></div>
         </a>
         {searchBox}
         {tabs}
