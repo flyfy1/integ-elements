@@ -1,6 +1,7 @@
 // Google Analytics 4. Reuses the Lingulet property (English-learning audience); this site is told
 // apart by hostname and "Elements · …" titles. integ.life convention: production host only,
-// consent queued first, no auto page_view, no ads signals, fixed titles, empty referrer.
+// consent queued first, no auto page_view, no ads signals, fixed titles; page_location keeps only
+// utm_* params, and the first page_view of a load sends an external referrer as its origin only.
 // Event parameters come from closed sets or numbers: never search text, never audio.
 export const MEASUREMENT_ID = 'G-9YQMKJLGYB'
 export const GA_ROLLUP_ID = 'G-S3SWEL5RC8' // integ.life all-sites rollup ("Integ Life Portal"), same hits as MEASUREMENT_ID
@@ -12,6 +13,30 @@ type W = Window & { dataLayer?: unknown[] }
 let gtag: ((...args: unknown[]) => void) | null = null
 const counts: Record<string, number> = {}
 const once = new Set<string>()
+
+const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content']
+
+/** Only the utm_* campaign params, in a fixed order; every other query param stays out of analytics. */
+export function utmQuery(search: string) {
+  const params = new URLSearchParams(search)
+  const kept = new URLSearchParams()
+  for (const key of UTM_KEYS) if (params.has(key)) kept.set(key, params.get(key)!)
+  const query = kept.toString()
+  return query ? `?${query}` : ''
+}
+
+/** The referring site's origin (`https://www.google.com/`) when it is another host; '' for same-host or none. */
+export function externalReferrer(referrer: string, hostname: string) {
+  if (!referrer) return ''
+  try {
+    const url = new URL(referrer)
+    return url.hostname === hostname || url.origin === 'null' ? '' : `${url.origin}/`
+  } catch {
+    return ''
+  }
+}
+
+let referrer: string | null = null // external referrer, sent with the first page_view of this load only
 
 function start() {
   const w = window as W
@@ -25,8 +50,10 @@ function start() {
   gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'granted' })
   gtag('js', new Date())
   gtag('set', { allow_google_signals: false, allow_ad_personalization_signals: false })
-  gtag('config', MEASUREMENT_ID, { send_page_view: false })
-  gtag('config', GA_ROLLUP_ID, { send_page_view: false })
+  referrer = externalReferrer(document.referrer, w.location.hostname)
+  const initial = { send_page_view: false, page_referrer: referrer, page_location: `https://${HOST}${w.location.pathname}${utmQuery(w.location.search)}` }
+  gtag('config', MEASUREMENT_ID, initial)
+  gtag('config', GA_ROLLUP_ID, initial)
   const s = document.createElement('script')
   s.async = true
   s.src = `https://www.googletagmanager.com/gtag/js?id=${MEASUREMENT_ID}`
@@ -37,7 +64,10 @@ function start() {
 
 export function pageView(page: Page, path: string) {
   if (!start()) return
-  gtag!('event', 'page_view', { send_to: SEND_TO, page_title: `Elements · ${page}`, page_location: `https://${HOST}${path}`, page_referrer: '' })
+  const view = { page_title: `Elements · ${page}`, page_location: `https://${HOST}${path}${utmQuery(location.search)}`, page_referrer: referrer ?? '' }
+  referrer = ''
+  gtag!('set', view)
+  gtag!('event', 'page_view', { send_to: SEND_TO, ...view })
 }
 
 export function track(event: string, params: Record<string, string | number> = {}, opts: { onceKey?: string; cap?: number } = {}) {

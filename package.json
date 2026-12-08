@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "node scripts/split-data.ts && tsc && vite build && node scripts/prerender.ts && node scripts/check-dist.ts",
     "preview": "vite preview",
+    "test": "node --test scripts/analytics.test.ts",
     "data:fetch": "node scripts/data-fetch.ts",
     "data:build": "node scripts/data-build.ts",
     "data:coverage": "node scripts/data-coverage.ts",
