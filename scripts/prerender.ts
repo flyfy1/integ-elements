@@ -77,14 +77,22 @@ for (const [i, e] of els.entries()) {
   for (const lang of ['en', 'zh'] as const) {
     const zh = lang === 'zh'
     const path = `${zh ? '/zh' : ''}/element/${e.slug}/`, alt = `${zh ? '' : '/zh'}/element/${e.slug}/`
+    // English <title> carries both search forms ("how to pronounce X", "X pronunciation") and stays within 65 characters.
+    const enTitle = [`How to pronounce ${both(e)}: pronunciation audio, US & UK IPA`, `How to pronounce ${both(e)}: US & UK pronunciation`].find(t => t.length <= 65) ?? `How to pronounce ${both(e)}`
     const title = zh
       ? `${e.zh.name} ${both(e)} 英文怎么读：音标、美音英音发音 | 元素怎么读`
-      : `How to pronounce ${both(e)} (${e.symbol}): IPA, US & UK audio | Say the Elements`
+      : enTitle
     const ipaTxt = ipaPhrase(e)
     const fact = e.fact ? (zh ? e.fact.zh : e.fact.en) : ''
-    const desc = zh
-      ? `${e.zh.name}（${e.zh.pinyin}，${e.z} 号元素 ${e.symbol}）的英文名 ${both(e)} 怎么读：${ipaTxt || '读音待核实'}${e.respell.us && us ? `，读作 ${e.respell.us}` : ''}。美音、英音、慢速和例句录音。${fact}`
-      : `How to say ${both(e)}, element ${e.z} (${e.symbol}): ${ipaTxt || 'pronunciation not yet verified'}${us ? `, said ${e.respell.us}` : ''}. American and British audio, slow version and an example sentence. ${fact}`
+    // Description: the IPA comes first so it shows in the search snippet; the fun fact is added only when the whole fits in 160 characters.
+    const enLead = `${both(e)} pronunciation: ${ipaTxt || 'not yet verified'}${us ? `, said ${e.respell.us}` : ''}.`
+    const enTails = [` Hear element ${e.z} (${e.symbol}) in American and British audio, with a slow version and an example sentence.`, ` Hear element ${e.z} (${e.symbol}) in US and UK audio, slow version and example sentence.`, ` US and UK audio for element ${e.z} (${e.symbol}).`]
+    const descBase = zh
+      ? `${e.zh.name}（${e.zh.pinyin}，${e.z} 号元素 ${e.symbol}）的英文名 ${both(e)} 怎么读：${ipaTxt || '读音待核实'}${e.respell.us && us ? `，读作 ${e.respell.us}` : ''}。美音、英音、慢速和例句录音。`
+      : enLead + (enTails.find(t => (enLead + t).length <= 160) ?? enTails[2])
+    const desc = fact && `${descBase} ${fact}`.length <= 160 ? `${descBase}${zh ? '' : ' '}${fact}` : descBase
+    // Related elements: the same group when there is one, otherwise the same series (lanthanides, actinides).
+    const related = els.filter(x => x.slug !== e.slug && (e.group != null ? x.group === e.group : x.category === e.category))
     const faq = [
       { q: zh ? `${both(e)} 怎么读？` : `How do you pronounce ${both(e)}?`, a: ipaTxt ? (zh ? `${ipaTxt}。${us ? `重音在 ${e.respell.us} 的大写部分。` : ''}` : `${ipaTxt}${us ? `, said ${e.respell.us} (stress on the capital letters)` : ''}.`) : (zh ? '这个元素名的读音还没有两部词典共同确认。' : 'Its pronunciation is not yet confirmed by two dictionaries.') },
       ...(e.tricky?.traps?.[0] && (us || uk) ? [{ q: zh ? `${both(e)} 是读成 ${e.tricky.traps[0].wrong} 吗？` : `Is it ${e.tricky.traps[0].wrong}?`, a: zh ? `不是。${e.tricky.traps[0].why_zh}` : `No. ${e.tricky.traps[0].why_en}` }] : []),
@@ -117,6 +125,7 @@ ${e.tricky?.traps?.length ? `<h2>${zh ? '容易读错' : 'Watch out'}</h2>${e.tr
 ${e.fact ? `<h2>${zh ? '你知道吗' : 'Did you know'}</h2><p>${esc(zh ? e.fact.zh : e.fact.en)}</p>` : ''}
 ${e.etymology ? `<h2>${zh ? '名字的来历' : 'Where the name comes from'}</h2><p>${esc(zh ? e.etymology.zh : e.etymology.en)}</p>` : ''}
 <h2>${zh ? '常见问题' : 'FAQ'}</h2>${faq.map(f => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`).join('')}
+${related.length ? `<h2>${esc(zh ? (e.group != null ? `同族元素（第 ${e.group} 族）的读音` : `其他${cat[1]}的读音`) : (e.group != null ? `Pronounce other group ${e.group} elements` : `Pronounce other ${cat[0].toLowerCase()}s`))}</h2><p>${related.map(x => `<a href="${zh ? '/zh' : ''}/element/${x.slug}/">${esc(zh ? `${x.zh.name} ${x.name.iupac}` : `${x.name.iupac} pronunciation`)}</a>`).join(' · ')}</p>` : ''}
 <p><a href="${zh ? '/zh' : ''}/element/${prev.slug}/">← ${esc(prev.name.iupac)}</a> · <a href="${zh ? '/zh' : ''}/element/${next.slug}/">${esc(next.name.iupac)} →</a> · <a href="${zh ? '/zh/' : '/'}">${zh ? '回到周期表' : 'Back to the table'}</a></p>
 </article>`
     page({ path, alt, lang, title, desc: desc.slice(0, 300), og: `/og/${e.slug}.jpg`, ogAlt: `${both(e)} pronunciation card`, jsonld: ld, body,
