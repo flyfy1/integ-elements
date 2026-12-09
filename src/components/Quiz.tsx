@@ -3,7 +3,7 @@ import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 're
 import { BY_Z, CATS, ELS, nameFor, type Accent, type El, type Lang } from '../data'
 import { t } from '../i18n'
 import * as audio from '../audio'
-import { act, track } from '../analytics'
+import { act, feature, track } from '../analytics'
 import type { TableHandle } from './Table'
 import { PlayIcon, SlowIcon } from './Stage'
 import { IN_APP, landing } from '../share'
@@ -51,6 +51,7 @@ export const Quiz = forwardRef<QuizHandle, Props>(function Quiz(p, ref) {
     setQs(qq); setI(0); setMissed([]); setFeedback(null); setDone(false); rights.current = []
     setStreak(0); setBroke(0); longest.current = 0; lastSet.current = sid
     track('quiz_start', { set: sid })
+    feature('quiz_start')
     audio.unlock()
     setTimeout(() => void audio.play(qq[0].slug, p.accent, 'name'), 250)
   }

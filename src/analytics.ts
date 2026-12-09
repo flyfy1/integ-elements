@@ -3,6 +3,10 @@
 // consent queued first, no auto page_view, no ads signals, fixed titles; page_location keeps only
 // utm_* params, and the first page_view of a load sends an external referrer as its origin only.
 // Event parameters come from closed sets or numbers: never search text, never audio.
+// The family GTM container (gtm.ts, shared file, plan: second-brain docs/261209-gtm-tracking-plan.md) starts after
+// the first page_view with the same page fields; it never sends page_view. `.ts` extension: node --test runs this raw.
+import { gtmEvent, gtmPage, internalVisit, startGtm, type GtmPage } from './gtm.ts'
+
 export const MEASUREMENT_ID = 'G-9YQMKJLGYB'
 export const GA_ROLLUP_ID = 'G-S3SWEL5RC8' // integ.life all-sites rollup ("Integ Life Portal"), same hits as MEASUREMENT_ID
 const SEND_TO = [MEASUREMENT_ID, GA_ROLLUP_ID]
@@ -41,6 +45,8 @@ let referrer: string | null = null // external referrer, sent with the first pag
 function start() {
   const w = window as W
   if (gtag || !MEASUREMENT_ID || w.location.hostname !== HOST || w.top !== w.self) return !!gtag
+  // The owner's own devices (?internal=1 cookie for all of .integ.life, gtm.ts): nothing queued, no tag loaded.
+  if (internalVisit(w)) return false
   w.dataLayer = w.dataLayer || []
   gtag = function () {
     // gtag expects the Arguments object, not an array
@@ -68,6 +74,26 @@ export function pageView(page: Page, path: string) {
   referrer = ''
   gtag!('set', view)
   gtag!('event', 'page_view', { send_to: SEND_TO, ...view })
+  const fields: GtmPage = { page_location: view.page_location, page_title: view.page_title, page_referrer: view.page_referrer }
+  if (gtmStarted) gtmPage({ ...fields, page_referrer: '' })
+  else {
+    gtmStarted = true
+    startGtm({ ga_id: MEASUREMENT_ID, kind: 'content', ...fields })
+  }
+}
+
+let gtmStarted = false
+const featuresUsed = new Set<string>()
+export type Feature = 'audio_play' | 'element_detail' | 'quiz_start'
+
+/**
+ * The family "used the main feature" conversion (feature_use, item = fixed id), once per page load per feature,
+ * only from a real user action. No-op until analytics started (production host, not an internal device).
+ */
+export function feature(item: Feature) {
+  if (!gtag || featuresUsed.has(item)) return
+  featuresUsed.add(item)
+  gtmEvent('feature_use', { item })
 }
 
 export function track(event: string, params: Record<string, string | number> = {}, opts: { onceKey?: string; cap?: number } = {}) {

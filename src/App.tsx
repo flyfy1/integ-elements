@@ -3,7 +3,7 @@ import { BY_SLUG, BY_Z, ELS, search, stateAt, type Accent, type El, type Lang, t
 import { t } from './i18n'
 import * as audio from './audio'
 import * as store from './store'
-import { act, pageView, track, bucketMs, type Page } from './analytics'
+import { act, feature, pageView, track, bucketMs, type Page } from './analytics'
 import { trackLanding } from './share'
 import { Table, type TableHandle } from './components/Table'
 import { Stage, AccentSwitch, PlayIcon, SlowIcon, HookChip, Specimen, warmPicture } from './components/Stage'
@@ -125,6 +125,7 @@ export default function App() {
     window.dispatchEvent(new Event('el-play'))
     act(k === 'slow' ? 'slow' : 'play_audio')
     track('audio_play', { element: el.s, accent: a, kind: k, from }, { cap: 60 })
+    feature('audio_play')
     if (k === 'name') setProg(p => {
       const heard = { ...p.heard, [el.z]: (p.heard[el.z] ?? 0) + 1 }
       const n = Object.keys(heard).length, n0 = Object.keys(p.heard).length
@@ -140,6 +141,7 @@ export default function App() {
     pageView('Element', pathFor({ lang, mode: 'explore', slug: el.slug }))
     act('element_open')
     track('detail_open', { element: el.s })
+    feature('element_detail')
     if (mode !== 'explore') setMode('explore')
   }, [route, lang, mode])
   const closeDetail = useCallback(() => {
