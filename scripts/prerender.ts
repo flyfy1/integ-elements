@@ -146,9 +146,9 @@ const homeFaq = (zh: boolean) => zh ? [
 ]
 for (const lang of ['en', 'zh'] as const) {
   const zh = lang === 'zh'
-  const title = zh ? '元素怎么读：会发音的元素周期表，118 个元素英文读音（美音/英音）' : 'Say the Elements: hear every element of the periodic table, US and UK'
+  const title = zh ? '元素怎么读：会发音的元素周期表，118 个元素英文读音（美音/英音）' : 'Say the Elements: hear every element in US and UK English'
   const desc = zh ? '会发音的元素周期表：点任意元素，听它的英文名怎么读。118 个元素的美音和英音、慢速和例句，词典音标，中文名和拼音，易错读音和听音测验。免费，无需注册。'
-    : 'A periodic table that talks: tap any of the 118 elements to hear its English name in American and British voices, slow and normal, with dictionary IPA, Chinese names, tricky-name tips and a listening quiz. Free.'
+    : 'A periodic table that talks: tap any of the 118 elements to hear its English name in American and British voices, with IPA, Chinese names and a listening quiz. Free.'
   const ld = [
     { '@context': 'https://schema.org', '@type': 'WebSite', name: zh ? '元素怎么读' : 'Say the Elements', alternateName: zh ? 'Say the Elements' : '元素怎么读', url: SITE + (zh ? '/zh/' : '/'), inLanguage: zh ? 'zh-Hans' : 'en', isPartOf: { '@type': 'WebSite', name: 'Integ Life', url: 'https://integ.life/' }, publisher: ORG },
     { '@context': 'https://schema.org', '@type': 'WebApplication', name: zh ? '元素怎么读' : 'Say the Elements', url: SITE + (zh ? '/zh/' : '/'), applicationCategory: 'EducationalApplication', operatingSystem: 'Any (web browser)', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, inLanguage: ['en', 'zh-Hans'], publisher: ORG },
