@@ -69,7 +69,7 @@ function gates(soft: boolean): boolean {
   if (!DEBUG && d && d[1] > Date.now()) return false
   if (!soft) return true
   // a quiet second first: no finger down, none in the last 1 s; no text box or menu in use
-  const busy = /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName || '') || !!document.querySelector('.sister-menu[open]')
+  const busy = /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName || '') || !!document.querySelector('dialog.il-dialog[open]')
   return !down && now() - lastUp >= 300 && now() - lastDown >= 1000 && !busy
 }
 function shown() {

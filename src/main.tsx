@@ -1,7 +1,11 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import '@integ-life/ui/styles.css'
 import './index.css'
 import App from './App'
+
+// The app is dark-only (no appearance control in the family bar): give the shell its dark palette.
+document.documentElement.dataset.integTheme = 'dark'
 
 // entrance animation once per session
 try {

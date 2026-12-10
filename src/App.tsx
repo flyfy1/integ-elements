@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { FamilyBar } from '@integ-life/ui'
 import { BY_SLUG, BY_Z, ELS, search, stateAt, type Accent, type El, type Lang, type State } from './data'
 import { t } from './i18n'
 import * as audio from './audio'
@@ -282,8 +283,13 @@ export default function App() {
       <a href={lang === 'zh' ? '/zh/about/' : '/about/'} onClick={ev => { ev.preventDefault(); go('about') }}>{t(lang, 'about')}</a>
       <label className="tog"><input type="checkbox" checked={reduce} onChange={ev => setReduce(ev.target.checked)} /> {t(lang, 'reduce')}</label>
       <button type="button" className="linkish" onClick={() => setHelp(true)}>{t(lang, 'shortcuts')} <kbd>?</kbd></button>
-      <Sister lang={lang} variant="menu" />
     </div>
+  )
+  // @integ-life/ui 0.8.1 family shell: the product switcher replaces the old "More from Integ Life" menu; language lives in the bar.
+  // No accounts (no Sign in) and no appearance (the app is dark-only). Search, tabs, accent and heard count stay in the app's own row below.
+  const familyBar = (
+    <FamilyBar product="elements" name="Say the Elements" homeHref={lang === 'zh' ? '/zh/' : '/'} onHome={() => go('explore')} locale={lang} appearance={false}
+      language={{ value: lang, options: [{ value: 'en', label: 'English' }, { value: 'zh', label: '中文' }], onChange: v => { if (v !== lang) switchLang() } }} />
   )
   const controls = (
     <div className="controls">
@@ -305,9 +311,9 @@ export default function App() {
   if (phone) {
     return (
       <div className={`app phone mode-${mode}`}>
+        <div className="fbar">{familyBar}</div>
         <header className="p-head">
           {det ? null : <h1 className="sr-only">{t(lang, 'title')}</h1>}
-          <a className="logo" href={lang === 'zh' ? '/zh/' : '/'} onClick={ev => { ev.preventDefault(); go('explore') }} aria-label={t(lang, 'title')}><LogoMark /></a>
           {tabs}
           <button type="button" className="icon-btn" aria-label={t(lang, 'searchShort')} onClick={() => { setSearchOpen(true); setTimeout(() => document.querySelector<HTMLInputElement>('.search input')?.focus(), 0) }}>
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M15 15l5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
@@ -348,7 +354,6 @@ export default function App() {
           ) : sheet === 'more' ? (
             <div className="sheet-body more">
               <div className="more-row"><span>{t(lang, 'accent')}</span><AccentSwitch accent={accent} lang={lang} onAccent={switchAccent} /></div>
-              <button type="button" className="more-item" onClick={() => { switchLang(); setSheet('') }}>{t(lang, 'language')}</button>
               <button type="button" className="more-item" onClick={() => go('about')}>{t(lang, 'about')}</button>
               <label className="more-item tog"><input type="checkbox" checked={reduce} onChange={ev => setReduce(ev.target.checked)} /> {t(lang, 'reduce')}</label>
               {heardBar}
@@ -363,16 +368,14 @@ export default function App() {
 
   return (
     <div className={`app desk mode-${mode}`}>
+      {familyBar}
       <header className="d-head">
-        <a className="brand" href={lang === 'zh' ? '/zh/' : '/'} onClick={ev => { ev.preventDefault(); go('explore') }}>
-          <LogoMark /><div className="brand-t">{det ? <b>{t(lang, 'title')}</b> : <h1>{t(lang, 'title')}</h1>}<span>{lang === 'zh' ? 'Say the Elements' : '元素怎么读'}</span></div>
-        </a>
+        {det ? null : <h1 className="sr-only">{t(lang, 'title')}</h1>}
         {searchBox}
         {tabs}
         <div className="head-end">
           {heardBar}
           <AccentSwitch accent={accent} lang={lang} onAccent={switchAccent} />
-          <button type="button" className="pill ghost lang" onClick={switchLang} lang={lang === 'en' ? 'zh-Hans' : 'en'}>{t(lang, 'language')}</button>
         </div>
       </header>
       {showTable ? (
@@ -422,18 +425,6 @@ function PhoneBar({ el, lang, accent, onPlay, onOpen, heardN }: { el: El | null;
 }
 import { Shells } from './components/Shells'
 function ShellsLazy({ el }: { el: El }) { return <Shells el={el} size={56} symbolSize={15} /> }
-
-function LogoMark() {
-  return (
-    <svg className="logo-mark" viewBox="0 0 40 40" width="32" height="32" aria-hidden="true">
-      <rect x="2" y="2" width="36" height="36" rx="9" fill="#0F1626" stroke="#7CF5D4" strokeOpacity=".55" />
-      <ellipse cx="20" cy="20" rx="13" ry="5.2" fill="none" stroke="#7CF5D4" strokeOpacity=".55" transform="rotate(-28 20 20)" />
-      <ellipse cx="20" cy="20" rx="13" ry="5.2" fill="none" stroke="#A78BFA" strokeOpacity=".6" transform="rotate(32 20 20)" />
-      <circle cx="20" cy="20" r="3.4" fill="#7CF5D4" />
-      <path d="M29 9.5c1.6 1.2 2.6 3 2.6 5M31.5 6.5c2.4 1.8 3.8 4.6 3.8 7.6" fill="none" stroke="#EAF0FF" strokeWidth="1.6" strokeLinecap="round" />
-    </svg>
-  )
-}
 
 function Help({ lang, onClose }: { lang: Lang; onClose: () => void }) {
   const rows: [string, string, string][] = [
