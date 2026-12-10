@@ -285,7 +285,7 @@ export default function App() {
       <button type="button" className="linkish" onClick={() => setHelp(true)}>{t(lang, 'shortcuts')} <kbd>?</kbd></button>
     </div>
   )
-  // @integ-life/ui 0.8.1 family shell: the product switcher replaces the old "More from Integ Life" menu; language lives in the bar.
+  // @integ-life/ui 0.8.2 family shell: the product switcher replaces the old "More from Integ Life" menu; language lives in the bar.
   // No accounts (no Sign in) and no appearance (the app is dark-only). Search, tabs, accent and heard count stay in the app's own row below.
   const familyBar = (
     <FamilyBar product="elements" name="Say the Elements" homeHref={lang === 'zh' ? '/zh/' : '/'} onHome={() => go('explore')} locale={lang} appearance={false}
