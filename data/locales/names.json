@@ -1,0 +1,951 @@
+{
+  "source": "Wikidata SPARQL (P31=Q11344, P1086<=118)",
+  "retrieved": "2026-12-20",
+  "url": "https://query.wikidata.org/sparql?format=json&query=SELECT%20%3Fz%20%3Fitem%20%3Fja%20%3Fes%20%3Fid%20%3Fen%20WHERE%20%7B%0A%20%20%3Fitem%20wdt%3AP31%20wd%3AQ11344%3B%20wdt%3AP1086%20%3Fz.%0A%20%20FILTER(%3Fz%20%3C%3D%20118)%0A%20%20OPTIONAL%20%7B%20%3Fitem%20rdfs%3Alabel%20%3Fja%20FILTER(LANG(%3Fja)%3D%22ja%22)%20%7D%0A%20%20OPTIONAL%20%7B%20%3Fitem%20rdfs%3Alabel%20%3Fes%20FILTER(LANG(%3Fes)%3D%22es%22)%20%7D%0A%20%20OPTIONAL%20%7B%20%3Fitem%20rdfs%3Alabel%20%3Fid%20FILTER(LANG(%3Fid)%3D%22id%22)%20%7D%0A%20%20OPTIONAL%20%7B%20%3Fitem%20rdfs%3Alabel%20%3Fen%20FILTER(LANG(%3Fen)%3D%22en%22)%20%7D%0A%7D%20ORDER%20BY%20%3Fz",
+  "names": {
+    "hydrogen": {
+      "z": 1,
+      "symbol": "H",
+      "qid": "Q556",
+      "ja": "水素",
+      "es": "hidrógeno",
+      "id": "hidrogen"
+    },
+    "helium": {
+      "z": 2,
+      "symbol": "He",
+      "qid": "Q560",
+      "ja": "ヘリウム",
+      "es": "helio",
+      "id": "helium"
+    },
+    "lithium": {
+      "z": 3,
+      "symbol": "Li",
+      "qid": "Q568",
+      "ja": "リチウム",
+      "es": "litio",
+      "id": "litium"
+    },
+    "beryllium": {
+      "z": 4,
+      "symbol": "Be",
+      "qid": "Q569",
+      "ja": "ベリリウム",
+      "es": "berilio",
+      "id": "berilium"
+    },
+    "boron": {
+      "z": 5,
+      "symbol": "B",
+      "qid": "Q618",
+      "ja": "ホウ素",
+      "es": "boro",
+      "id": "boron"
+    },
+    "carbon": {
+      "z": 6,
+      "symbol": "C",
+      "qid": "Q623",
+      "ja": "炭素",
+      "es": "carbono",
+      "id": "karbon"
+    },
+    "nitrogen": {
+      "z": 7,
+      "symbol": "N",
+      "qid": "Q627",
+      "ja": "窒素",
+      "es": "nitrógeno",
+      "id": "nitrogen"
+    },
+    "oxygen": {
+      "z": 8,
+      "symbol": "O",
+      "qid": "Q629",
+      "ja": "酸素",
+      "es": "oxígeno",
+      "id": "oksigen"
+    },
+    "fluorine": {
+      "z": 9,
+      "symbol": "F",
+      "qid": "Q650",
+      "ja": "フッ素",
+      "es": "flúor",
+      "id": "fluorin"
+    },
+    "neon": {
+      "z": 10,
+      "symbol": "Ne",
+      "qid": "Q654",
+      "ja": "ネオン",
+      "es": "neón",
+      "id": "neon"
+    },
+    "sodium": {
+      "z": 11,
+      "symbol": "Na",
+      "qid": "Q658",
+      "ja": "ナトリウム",
+      "es": "sodio",
+      "id": "natrium"
+    },
+    "magnesium": {
+      "z": 12,
+      "symbol": "Mg",
+      "qid": "Q660",
+      "ja": "マグネシウム",
+      "es": "magnesio",
+      "id": "magnesium"
+    },
+    "aluminium": {
+      "z": 13,
+      "symbol": "Al",
+      "qid": "Q663",
+      "ja": "アルミニウム",
+      "es": "aluminio",
+      "id": "aluminium"
+    },
+    "silicon": {
+      "z": 14,
+      "symbol": "Si",
+      "qid": "Q670",
+      "ja": "ケイ素",
+      "es": "silicio",
+      "id": "silikon"
+    },
+    "phosphorus": {
+      "z": 15,
+      "symbol": "P",
+      "qid": "Q674",
+      "ja": "リン",
+      "es": "fósforo",
+      "id": "fosforus"
+    },
+    "sulfur": {
+      "z": 16,
+      "symbol": "S",
+      "qid": "Q682",
+      "ja": "硫黄",
+      "es": "azufre",
+      "id": "belerang"
+    },
+    "chlorine": {
+      "z": 17,
+      "symbol": "Cl",
+      "qid": "Q688",
+      "ja": "塩素",
+      "es": "cloro",
+      "id": "klorin"
+    },
+    "argon": {
+      "z": 18,
+      "symbol": "Ar",
+      "qid": "Q696",
+      "ja": "アルゴン",
+      "es": "argón",
+      "id": "argon"
+    },
+    "potassium": {
+      "z": 19,
+      "symbol": "K",
+      "qid": "Q703",
+      "ja": "カリウム",
+      "es": "potasio",
+      "id": "kalium"
+    },
+    "calcium": {
+      "z": 20,
+      "symbol": "Ca",
+      "qid": "Q706",
+      "ja": "カルシウム",
+      "es": "calcio",
+      "id": "kalsium"
+    },
+    "scandium": {
+      "z": 21,
+      "symbol": "Sc",
+      "qid": "Q713",
+      "ja": "スカンジウム",
+      "es": "escandio",
+      "id": "skandium"
+    },
+    "titanium": {
+      "z": 22,
+      "symbol": "Ti",
+      "qid": "Q716",
+      "ja": "チタン",
+      "es": "titanio",
+      "id": "titanium"
+    },
+    "vanadium": {
+      "z": 23,
+      "symbol": "V",
+      "qid": "Q722",
+      "ja": "バナジウム",
+      "es": "vanadio",
+      "id": "vanadium"
+    },
+    "chromium": {
+      "z": 24,
+      "symbol": "Cr",
+      "qid": "Q725",
+      "ja": "クロム",
+      "es": "cromo",
+      "id": "kromium"
+    },
+    "manganese": {
+      "z": 25,
+      "symbol": "Mn",
+      "qid": "Q731",
+      "ja": "マンガン",
+      "es": "manganeso",
+      "id": "mangan"
+    },
+    "iron": {
+      "z": 26,
+      "symbol": "Fe",
+      "qid": "Q677",
+      "ja": "鉄",
+      "es": "hierro",
+      "id": "besi"
+    },
+    "cobalt": {
+      "z": 27,
+      "symbol": "Co",
+      "qid": "Q740",
+      "ja": "コバルト",
+      "es": "cobalto",
+      "id": "kobalt"
+    },
+    "nickel": {
+      "z": 28,
+      "symbol": "Ni",
+      "qid": "Q744",
+      "ja": "ニッケル",
+      "es": "níquel",
+      "id": "nikel"
+    },
+    "copper": {
+      "z": 29,
+      "symbol": "Cu",
+      "qid": "Q753",
+      "ja": "銅",
+      "es": "cobre",
+      "id": "tembaga"
+    },
+    "zinc": {
+      "z": 30,
+      "symbol": "Zn",
+      "qid": "Q758",
+      "ja": "亜鉛",
+      "es": "zinc",
+      "id": "seng"
+    },
+    "gallium": {
+      "z": 31,
+      "symbol": "Ga",
+      "qid": "Q861",
+      "ja": "ガリウム",
+      "es": "galio",
+      "id": "galium"
+    },
+    "germanium": {
+      "z": 32,
+      "symbol": "Ge",
+      "qid": "Q867",
+      "ja": "ゲルマニウム",
+      "es": "germanio",
+      "id": "germanium"
+    },
+    "arsenic": {
+      "z": 33,
+      "symbol": "As",
+      "qid": "Q871",
+      "ja": "ヒ素",
+      "es": "arsénico",
+      "id": "arsen"
+    },
+    "selenium": {
+      "z": 34,
+      "symbol": "Se",
+      "qid": "Q876",
+      "ja": "セレン",
+      "es": "selenio",
+      "id": "selenium"
+    },
+    "bromine": {
+      "z": 35,
+      "symbol": "Br",
+      "qid": "Q879",
+      "ja": "臭素",
+      "es": "bromo",
+      "id": "bromin"
+    },
+    "krypton": {
+      "z": 36,
+      "symbol": "Kr",
+      "qid": "Q888",
+      "ja": "クリプトン",
+      "es": "kriptón",
+      "id": "kripton"
+    },
+    "rubidium": {
+      "z": 37,
+      "symbol": "Rb",
+      "qid": "Q895",
+      "ja": "ルビジウム",
+      "es": "rubidio",
+      "id": "rubidium"
+    },
+    "strontium": {
+      "z": 38,
+      "symbol": "Sr",
+      "qid": "Q938",
+      "ja": "ストロンチウム",
+      "es": "estroncio",
+      "id": "stronsium"
+    },
+    "yttrium": {
+      "z": 39,
+      "symbol": "Y",
+      "qid": "Q941",
+      "ja": "イットリウム",
+      "es": "itrio",
+      "id": "itrium"
+    },
+    "zirconium": {
+      "z": 40,
+      "symbol": "Zr",
+      "qid": "Q1038",
+      "ja": "ジルコニウム",
+      "es": "circonio",
+      "id": "zirkonium"
+    },
+    "niobium": {
+      "z": 41,
+      "symbol": "Nb",
+      "qid": "Q1046",
+      "ja": "ニオブ",
+      "es": "niobio",
+      "id": "niobium"
+    },
+    "molybdenum": {
+      "z": 42,
+      "symbol": "Mo",
+      "qid": "Q1053",
+      "ja": "モリブデン",
+      "es": "molibdeno",
+      "id": "molibdenum"
+    },
+    "technetium": {
+      "z": 43,
+      "symbol": "Tc",
+      "qid": "Q1054",
+      "ja": "テクネチウム",
+      "es": "tecnecio",
+      "id": "teknesium"
+    },
+    "ruthenium": {
+      "z": 44,
+      "symbol": "Ru",
+      "qid": "Q1086",
+      "ja": "ルテニウム",
+      "es": "rutenio",
+      "id": "rutenium"
+    },
+    "rhodium": {
+      "z": 45,
+      "symbol": "Rh",
+      "qid": "Q1087",
+      "ja": "ロジウム",
+      "es": "rodio",
+      "id": "rodium"
+    },
+    "palladium": {
+      "z": 46,
+      "symbol": "Pd",
+      "qid": "Q1089",
+      "ja": "パラジウム",
+      "es": "paladio",
+      "id": "paladium"
+    },
+    "silver": {
+      "z": 47,
+      "symbol": "Ag",
+      "qid": "Q1090",
+      "ja": "銀",
+      "es": "plata",
+      "id": "perak"
+    },
+    "cadmium": {
+      "z": 48,
+      "symbol": "Cd",
+      "qid": "Q1091",
+      "ja": "カドミウム",
+      "es": "cadmio",
+      "id": "kadmium"
+    },
+    "indium": {
+      "z": 49,
+      "symbol": "In",
+      "qid": "Q1094",
+      "ja": "インジウム",
+      "es": "indio",
+      "id": "indium"
+    },
+    "tin": {
+      "z": 50,
+      "symbol": "Sn",
+      "qid": "Q1096",
+      "ja": "スズ",
+      "es": "estaño",
+      "id": "timah"
+    },
+    "antimony": {
+      "z": 51,
+      "symbol": "Sb",
+      "qid": "Q1099",
+      "ja": "アンチモン",
+      "es": "antimonio",
+      "id": "antimon"
+    },
+    "tellurium": {
+      "z": 52,
+      "symbol": "Te",
+      "qid": "Q1100",
+      "ja": "テルル",
+      "es": "telurio",
+      "id": "telurium"
+    },
+    "iodine": {
+      "z": 53,
+      "symbol": "I",
+      "qid": "Q1103",
+      "ja": "ヨウ素",
+      "es": "yodo",
+      "id": "iodin"
+    },
+    "xenon": {
+      "z": 54,
+      "symbol": "Xe",
+      "qid": "Q1106",
+      "ja": "キセノン",
+      "es": "xenón",
+      "id": "xenon"
+    },
+    "caesium": {
+      "z": 55,
+      "symbol": "Cs",
+      "qid": "Q1108",
+      "ja": "セシウム",
+      "es": "cesio",
+      "id": "sesium"
+    },
+    "barium": {
+      "z": 56,
+      "symbol": "Ba",
+      "qid": "Q1112",
+      "ja": "バリウム",
+      "es": "bario",
+      "id": "barium"
+    },
+    "lanthanum": {
+      "z": 57,
+      "symbol": "La",
+      "qid": "Q1801",
+      "ja": "ランタン",
+      "es": "lantano",
+      "id": "lantanum"
+    },
+    "cerium": {
+      "z": 58,
+      "symbol": "Ce",
+      "qid": "Q1385",
+      "ja": "セリウム",
+      "es": "cerio",
+      "id": "serium"
+    },
+    "praseodymium": {
+      "z": 59,
+      "symbol": "Pr",
+      "qid": "Q1386",
+      "ja": "プラセオジム",
+      "es": "praseodimio",
+      "id": "praseodimium"
+    },
+    "neodymium": {
+      "z": 60,
+      "symbol": "Nd",
+      "qid": "Q1388",
+      "ja": "ネオジム",
+      "es": "neodimio",
+      "id": "neodimium"
+    },
+    "promethium": {
+      "z": 61,
+      "symbol": "Pm",
+      "qid": "Q1809",
+      "ja": "プロメチウム",
+      "es": "prometio",
+      "id": "prometium"
+    },
+    "samarium": {
+      "z": 62,
+      "symbol": "Sm",
+      "qid": "Q1819",
+      "ja": "サマリウム",
+      "es": "samario",
+      "id": "samarium"
+    },
+    "europium": {
+      "z": 63,
+      "symbol": "Eu",
+      "qid": "Q1396",
+      "ja": "ユウロピウム",
+      "es": "europio",
+      "id": "europium"
+    },
+    "gadolinium": {
+      "z": 64,
+      "symbol": "Gd",
+      "qid": "Q1832",
+      "ja": "ガドリニウム",
+      "es": "gadolinio",
+      "id": "gadolinium"
+    },
+    "terbium": {
+      "z": 65,
+      "symbol": "Tb",
+      "qid": "Q1838",
+      "ja": "テルビウム",
+      "es": "terbio",
+      "id": "terbium"
+    },
+    "dysprosium": {
+      "z": 66,
+      "symbol": "Dy",
+      "qid": "Q1843",
+      "ja": "ジスプロシウム",
+      "es": "disprosio",
+      "id": "disprosium"
+    },
+    "holmium": {
+      "z": 67,
+      "symbol": "Ho",
+      "qid": "Q1846",
+      "ja": "ホルミウム",
+      "es": "holmio",
+      "id": "holmium"
+    },
+    "erbium": {
+      "z": 68,
+      "symbol": "Er",
+      "qid": "Q1849",
+      "ja": "エルビウム",
+      "es": "erbio",
+      "id": "erbium"
+    },
+    "thulium": {
+      "z": 69,
+      "symbol": "Tm",
+      "qid": "Q1853",
+      "ja": "ツリウム",
+      "es": "tulio",
+      "id": "tulium"
+    },
+    "ytterbium": {
+      "z": 70,
+      "symbol": "Yb",
+      "qid": "Q1855",
+      "ja": "イッテルビウム",
+      "es": "iterbio",
+      "id": "iterbium"
+    },
+    "lutetium": {
+      "z": 71,
+      "symbol": "Lu",
+      "qid": "Q1857",
+      "ja": "ルテチウム",
+      "es": "lutecio",
+      "id": "lutesium"
+    },
+    "hafnium": {
+      "z": 72,
+      "symbol": "Hf",
+      "qid": "Q1119",
+      "ja": "ハフニウム",
+      "es": "hafnio",
+      "id": "hafnium"
+    },
+    "tantalum": {
+      "z": 73,
+      "symbol": "Ta",
+      "qid": "Q1123",
+      "ja": "タンタル",
+      "es": "tántalo",
+      "id": "tantalum"
+    },
+    "tungsten": {
+      "z": 74,
+      "symbol": "W",
+      "qid": "Q743",
+      "ja": "タングステン",
+      "es": "wolframio",
+      "id": "wolfram"
+    },
+    "rhenium": {
+      "z": 75,
+      "symbol": "Re",
+      "qid": "Q737",
+      "ja": "レニウム",
+      "es": "renio",
+      "id": "renium"
+    },
+    "osmium": {
+      "z": 76,
+      "symbol": "Os",
+      "qid": "Q751",
+      "ja": "オスミウム",
+      "es": "osmio",
+      "id": "osmium"
+    },
+    "iridium": {
+      "z": 77,
+      "symbol": "Ir",
+      "qid": "Q877",
+      "ja": "イリジウム",
+      "es": "iridio",
+      "id": "iridium"
+    },
+    "platinum": {
+      "z": 78,
+      "symbol": "Pt",
+      "qid": "Q880",
+      "ja": "白金",
+      "es": "platino",
+      "id": "platina"
+    },
+    "gold": {
+      "z": 79,
+      "symbol": "Au",
+      "qid": "Q897",
+      "ja": "金",
+      "es": "oro",
+      "id": "emas"
+    },
+    "mercury": {
+      "z": 80,
+      "symbol": "Hg",
+      "qid": "Q925",
+      "ja": "水銀",
+      "es": "mercurio",
+      "id": "raksa"
+    },
+    "thallium": {
+      "z": 81,
+      "symbol": "Tl",
+      "qid": "Q932",
+      "ja": "タリウム",
+      "es": "talio",
+      "id": "talium"
+    },
+    "lead": {
+      "z": 82,
+      "symbol": "Pb",
+      "qid": "Q708",
+      "ja": "鉛",
+      "es": "plomo",
+      "id": "timbal"
+    },
+    "bismuth": {
+      "z": 83,
+      "symbol": "Bi",
+      "qid": "Q942",
+      "ja": "ビスマス",
+      "es": "bismuto",
+      "id": "bismut"
+    },
+    "polonium": {
+      "z": 84,
+      "symbol": "Po",
+      "qid": "Q979",
+      "ja": "ポロニウム",
+      "es": "polonio",
+      "id": "polonium"
+    },
+    "astatine": {
+      "z": 85,
+      "symbol": "At",
+      "qid": "Q999",
+      "ja": "アスタチン",
+      "es": "ástato",
+      "id": "astatin"
+    },
+    "radon": {
+      "z": 86,
+      "symbol": "Rn",
+      "qid": "Q1133",
+      "ja": "ラドン",
+      "es": "radón",
+      "id": "radon"
+    },
+    "francium": {
+      "z": 87,
+      "symbol": "Fr",
+      "qid": "Q671",
+      "ja": "フランシウム",
+      "es": "francio",
+      "id": "fransium"
+    },
+    "radium": {
+      "z": 88,
+      "symbol": "Ra",
+      "qid": "Q1128",
+      "ja": "ラジウム",
+      "es": "radio",
+      "id": "radium"
+    },
+    "actinium": {
+      "z": 89,
+      "symbol": "Ac",
+      "qid": "Q1121",
+      "ja": "アクチニウム",
+      "es": "actinio",
+      "id": "aktinium"
+    },
+    "thorium": {
+      "z": 90,
+      "symbol": "Th",
+      "qid": "Q1115",
+      "ja": "トリウム",
+      "es": "torio",
+      "id": "torium"
+    },
+    "protactinium": {
+      "z": 91,
+      "symbol": "Pa",
+      "qid": "Q1109",
+      "ja": "プロトアクチニウム",
+      "es": "protactinio",
+      "id": "protaktinium"
+    },
+    "uranium": {
+      "z": 92,
+      "symbol": "U",
+      "qid": "Q1098",
+      "ja": "ウラン",
+      "es": "uranio",
+      "id": "uranium"
+    },
+    "neptunium": {
+      "z": 93,
+      "symbol": "Np",
+      "qid": "Q1105",
+      "ja": "ネプツニウム",
+      "es": "neptunio",
+      "id": "neptunium"
+    },
+    "plutonium": {
+      "z": 94,
+      "symbol": "Pu",
+      "qid": "Q1102",
+      "ja": "プルトニウム",
+      "es": "plutonio",
+      "id": "plutonium"
+    },
+    "americium": {
+      "z": 95,
+      "symbol": "Am",
+      "qid": "Q1872",
+      "ja": "アメリシウム",
+      "es": "americio",
+      "id": "amerisium"
+    },
+    "curium": {
+      "z": 96,
+      "symbol": "Cm",
+      "qid": "Q1876",
+      "ja": "キュリウム",
+      "es": "curio",
+      "id": "kurium"
+    },
+    "berkelium": {
+      "z": 97,
+      "symbol": "Bk",
+      "qid": "Q1882",
+      "ja": "バークリウム",
+      "es": "berkelio",
+      "id": "berkelium"
+    },
+    "californium": {
+      "z": 98,
+      "symbol": "Cf",
+      "qid": "Q1888",
+      "ja": "カリホルニウム",
+      "es": "californio",
+      "id": "kalifornium"
+    },
+    "einsteinium": {
+      "z": 99,
+      "symbol": "Es",
+      "qid": "Q1892",
+      "ja": "アインスタイニウム",
+      "es": "einstenio",
+      "id": "einsteinium"
+    },
+    "fermium": {
+      "z": 100,
+      "symbol": "Fm",
+      "qid": "Q1896",
+      "ja": "フェルミウム",
+      "es": "fermio",
+      "id": "fermium"
+    },
+    "mendelevium": {
+      "z": 101,
+      "symbol": "Md",
+      "qid": "Q1898",
+      "ja": "メンデレビウム",
+      "es": "mendelevio",
+      "id": "mendelevium"
+    },
+    "nobelium": {
+      "z": 102,
+      "symbol": "No",
+      "qid": "Q1901",
+      "ja": "ノーベリウム",
+      "es": "nobelio",
+      "id": "nobelium"
+    },
+    "lawrencium": {
+      "z": 103,
+      "symbol": "Lr",
+      "qid": "Q1905",
+      "ja": "ローレンシウム",
+      "es": "lawrencio",
+      "id": "lawrensium"
+    },
+    "rutherfordium": {
+      "z": 104,
+      "symbol": "Rf",
+      "qid": "Q1226",
+      "ja": "ラザホージウム",
+      "es": "rutherfordio",
+      "id": "ruterfordium"
+    },
+    "dubnium": {
+      "z": 105,
+      "symbol": "Db",
+      "qid": "Q1232",
+      "ja": "ドブニウム",
+      "es": "dubnio",
+      "id": "dubnium"
+    },
+    "seaborgium": {
+      "z": 106,
+      "symbol": "Sg",
+      "qid": "Q1234",
+      "ja": "シーボーギウム",
+      "es": "seaborgio",
+      "id": "seaborgium"
+    },
+    "bohrium": {
+      "z": 107,
+      "symbol": "Bh",
+      "qid": "Q1249",
+      "ja": "ボーリウム",
+      "es": "bohrio",
+      "id": "bohrium"
+    },
+    "hassium": {
+      "z": 108,
+      "symbol": "Hs",
+      "qid": "Q1252",
+      "ja": "ハッシウム",
+      "es": "hasio",
+      "id": "hasium"
+    },
+    "meitnerium": {
+      "z": 109,
+      "symbol": "Mt",
+      "qid": "Q1258",
+      "ja": "マイトネリウム",
+      "es": "meitnerio",
+      "id": "meitnerium"
+    },
+    "darmstadtium": {
+      "z": 110,
+      "symbol": "Ds",
+      "qid": "Q1266",
+      "ja": "ダームスタチウム",
+      "es": "darmstatio",
+      "id": "darmstadtium"
+    },
+    "roentgenium": {
+      "z": 111,
+      "symbol": "Rg",
+      "qid": "Q1272",
+      "ja": "レントゲニウム",
+      "es": "roentgenio",
+      "id": "roentgenium"
+    },
+    "copernicium": {
+      "z": 112,
+      "symbol": "Cn",
+      "qid": "Q1278",
+      "ja": "コペルニシウム",
+      "es": "copernicio",
+      "id": "kopernisium"
+    },
+    "nihonium": {
+      "z": 113,
+      "symbol": "Nh",
+      "qid": "Q1301",
+      "ja": "ニホニウム",
+      "es": "nihonio",
+      "id": "nihonium"
+    },
+    "flerovium": {
+      "z": 114,
+      "symbol": "Fl",
+      "qid": "Q1302",
+      "ja": "フレロビウム",
+      "es": "flerovio",
+      "id": "flerovium"
+    },
+    "moscovium": {
+      "z": 115,
+      "symbol": "Mc",
+      "qid": "Q1303",
+      "ja": "モスコビウム",
+      "es": "moscovio",
+      "id": "moskovium"
+    },
+    "livermorium": {
+      "z": 116,
+      "symbol": "Lv",
+      "qid": "Q1304",
+      "ja": "リバモリウム",
+      "es": "livermorio",
+      "id": "livermorium"
+    },
+    "tennessine": {
+      "z": 117,
+      "symbol": "Ts",
+      "qid": "Q1306",
+      "ja": "テネシン",
+      "es": "teneso",
+      "id": "tenesin"
+    },
+    "oganesson": {
+      "z": 118,
+      "symbol": "Og",
+      "qid": "Q1307",
+      "ja": "オガネソン",
+      "es": "oganesón",
+      "id": "oganeson"
+    }
+  }
+}

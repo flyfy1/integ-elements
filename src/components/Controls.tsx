@@ -1,5 +1,5 @@
 import { memo, useEffect, useRef } from 'react'
-import { CATS, ELS, STATES, type El, type Lang, type State } from '../data'
+import { CATS, ELS, STATES, catLabel, stateLabel, type El, type Lang, type State } from '../data'
 import { t } from '../i18n'
 import { StateIcon } from './Table'
 
@@ -53,7 +53,7 @@ export const TempSlider = memo(function TempSlider({ c, onChange, lang, counts }
         <span className="temp-lbl">{t(lang, 'temperature')}</span>
         <span className="temp-val"><b>{c.toLocaleString('en-US')} °C</b> <span className="muted">{kel.toLocaleString('en-US')} K</span></span>
         <span className="temp-counts" aria-live="polite">
-          {STATES.map(s => <span key={s.id} className={`cnt s-${s.id}`}><StateIcon s={s.id} size={11} /> {lang === 'zh' ? s.zh : s.en.toLowerCase()} {counts[s.id]}</span>)}
+          {STATES.map(s => <span key={s.id} className={`cnt s-${s.id}`}><StateIcon s={s.id} size={11} /> {stateLabel(s, lang).toLowerCase()} {counts[s.id]}</span>)}
         </span>
       </div>
       <div className="temp-track" ref={track} onPointerDown={onDown} onPointerMove={onMove}>
@@ -72,7 +72,7 @@ export function Legend({ lang, cats, toggle }: { lang: Lang; cats: Set<number>; 
     <div className="legend" role="group" aria-label={t(lang, 'legend')}>
       {CATS.map((c, i) => (
         <button key={c.id} type="button" className={`chip${cats.has(i) ? ' on' : ''}${cats.size && !cats.has(i) ? ' off' : ''}`} aria-pressed={cats.has(i)} onClick={() => toggle(i)} style={{ ['--c' as string]: c.hex }}>
-          <i />{lang === 'zh' ? c.zh : c.en}
+          <i />{catLabel(c, lang)}
         </button>
       ))}
     </div>
@@ -84,7 +84,7 @@ export function StateChips({ lang, states, toggle }: { lang: Lang; states: Set<S
     <div className="legend" role="group" aria-label={t(lang, 'state')}>
       {STATES.map(s => (
         <button key={s.id} type="button" className={`chip st${states.has(s.id) ? ' on' : ''}${states.size && !states.has(s.id) ? ' off' : ''}`} aria-pressed={states.has(s.id)} onClick={() => toggle(s.id)} style={{ ['--c' as string]: s.hex }}>
-          <StateIcon s={s.id} size={11} />{lang === 'zh' ? s.zh : s.en}
+          <StateIcon s={s.id} size={11} />{stateLabel(s, lang)}
         </button>
       ))}
     </div>

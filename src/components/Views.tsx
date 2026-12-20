@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { CATS, ELS, bothNames, loadDetail, type Accent, type Detail, type El, type Lang } from '../data'
+import { CATS, ELS, bothNames, loadDetail, localName, type Accent, type Detail, type El, type Lang } from '../data'
 import { t } from '../i18n'
 import { PlayIcon, SlowIcon, Respell } from './Stage'
 import { Repeat } from './Detail'
@@ -19,7 +19,7 @@ export function Tricky({ lang, accent, onPlay, onOpen }: { lang: Lang; accent: A
             <li key={e.z} style={{ ['--c' as string]: CATS[e.c].hex }}>
               <button type="button" className="rbtn main sm" onClick={() => onPlay(e)} aria-label={`${t(lang, 'play')} ${accent === 'us' ? e.us : e.uk}`}><PlayIcon /></button>
               <button type="button" className="tr-body" onClick={() => onOpen(e)}>
-                <span className="tr-head"><span className="sym-chip">{e.s}</span><b lang="en">{bothNames(e)}</b><span className="zh-ch">{e.zh}</span><span className="lvl" aria-label={`level ${e.t}`}>{'●'.repeat(e.t)}<span className="muted">{'●'.repeat(3 - e.t)}</span></span></span>
+                <span className="tr-head"><span className="sym-chip">{e.s}</span><b lang="en">{bothNames(e)}</b><span className="zh-ch">{localName(e, lang === 'en' ? 'zh' : lang)}</span><span className="lvl" aria-label={`level ${e.t}`}>{'●'.repeat(e.t)}<span className="muted">{'●'.repeat(3 - e.t)}</span></span></span>
                 <span className="tr-ipa" lang="en">{e.ipa[a] ? `/${e.ipa[a]}/` : t(lang, 'unverified')} {e.rs[a] ? <span className="muted">{e.rs[a]}</span> : null}</span>
                 {tr ? <span className="tr-trap"><s lang="en">{tr.wrong}</s> {lang === 'zh' ? tr.why_zh : tr.why_en}</span> : null}
               </button>

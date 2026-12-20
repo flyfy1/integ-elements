@@ -9,6 +9,7 @@
 // GA (elements' own property): portal_show / portal_go {to, obj, hop}, enums and one digit only.
 import { track } from './analytics'
 import { firstTouch } from './portalHook'
+import type { Lang } from './locales'
 
 const TO = 'smash'
 const OBJ = 'si'
@@ -18,10 +19,13 @@ const HREF = `https://${HOST}/?from=${KEY}-1`
 const EV = { to: TO, obj: OBJ, hop: 1 }
 
 /** [joke (set-up \n punch), verb, accessible name]; the label writes the last line itself: `verb · host →` */
-const COPY = {
+const COPY: Record<Lang, readonly [string, string, string]> = {
   zh: ['玻璃的前身。\n实验室不让砸，隔壁让。', '去砸', `打开砸玻璃（${HOST}）`],
   en: ['Glass is made of this.\nNo smashing in the lab.', 'Smash', `Open Glass Smash (${HOST})`],
-} as const
+  ja: ['ガラスの材料。\n実験室では割れません。', '割りに行く', `ガラス割りを開く（${HOST}）`],
+  es: ['De esto se hace el vidrio.\nAquí no se rompe nada.', 'Romper', `Abrir Romper cristal (${HOST})`],
+  id: ['Bahan pembuat kaca.\nDi lab tidak boleh dipecah.', 'Pecahkan', `Buka Pecahkan kaca (${HOST})`],
+}
 
 // ---------- the caps ----------
 
@@ -107,7 +111,7 @@ let waiting = 0
 let leave: ((ms: number) => void) | null = null
 
 /** The symbol was tapped. On the 2nd tap (and every one after, until it shows) wait up to 3 s for a quiet moment. */
-export function offer(badge: HTMLElement, box: HTMLElement, lang: 'en' | 'zh', at = now()) {
+export function offer(badge: HTMLElement, box: HTMLElement, lang: Lang, at = now()) {
   if (leave || waiting) return
   if (at - tapAt >= 300) taps++
   tapAt = at
@@ -135,7 +139,7 @@ export function close() {
 const LIFE = 3600
 const reduced = () => document.documentElement.classList.contains('reduce') || matchMedia('(prefers-reduced-motion: reduce)').matches
 
-function label(badge: HTMLElement, box: HTMLElement, lang: 'en' | 'zh') {
+function label(badge: HTMLElement, box: HTMLElement, lang: Lang) {
   const [text, verb, name] = COPY[lang]
   const rm = reduced()
   // a layer over the card (the card is transformed, so the label is placed inside it, not `fixed`), live region
@@ -165,6 +169,7 @@ function label(badge: HTMLElement, box: HTMLElement, lang: 'en' | 'zh') {
   t1.textContent = text
   t2.textContent = `${verb} · ${HOST} →`
   if (lang === 'zh') t1.lang = 'zh-CN'
+  else if (lang !== 'en') t1.lang = lang
   box.append(layer)
 
   // under the symbol, its left edge with the badge's; 56 px clear of the last touch; inside the card

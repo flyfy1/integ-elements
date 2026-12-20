@@ -1,4 +1,4 @@
-import { SISTERS, SISTER_TITLE } from '../sister'
+import { SISTERS, SISTER_TITLE, sisterName } from '../sister'
 import type { Lang } from '../data'
 import { track } from '../analytics'
 
@@ -8,7 +8,7 @@ export function Sister({ lang }: { lang: Lang; variant?: 'row' }) {
   const title = SISTER_TITLE[lang]
   return (
     <nav className="sister-row" aria-label={title}><span className="sister-t">{title}</span>{SISTERS.map(s => (
-      <a key={s.id} href={s.url} target="_blank" rel="noopener" title={s.about} onClick={() => track('sister_click', { site: s.id })}>{s[lang]}</a>
+      <a key={s.id} href={s.url} target="_blank" rel="noopener" title={s.about} onClick={() => track('sister_click', { site: s.id })}>{sisterName(s, lang)}</a>
     ))}</nav>
   )
 }

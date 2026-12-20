@@ -2,7 +2,7 @@
 // location.search: `r` = how the link left + hop (f1, c2, q1 …), no person or device id. A challenge is
 // `c` (the atomic numbers of the questions, in order, joined by '.'), `s` (the sender's score) and
 // `x` (the first one they missed; optional). All of it is taken out of the address bar here.
-import { BY_Z } from './data'
+import { BY_Z, langPrefix, type Lang } from './data'
 import { track } from './analytics'
 
 export type Method = 'f' | 'l' | 'c' | 'q' | 'd'
@@ -50,8 +50,8 @@ export const trackReply = (method: string) => {
 }
 
 /** the challenge link for a finished set: same questions, in the same order */
-export function challengeUrl(lang: 'en' | 'zh', zs: number[], score: number, tripped: number, how: Method) {
-  return `https://elements.integ.life${lang === 'zh' ? '/zh' : ''}/quiz/?c=${zs.join('.')}&s=${score}${tripped ? `&x=${tripped}` : ''}&r=${how}${hopOut()}`
+export function challengeUrl(lang: Lang, zs: number[], score: number, tripped: number, how: Method) {
+  return `https://elements.integ.life${langPrefix(lang)}/quiz/?c=${zs.join('.')}&s=${score}${tripped ? `&x=${tripped}` : ''}&r=${how}${hopOut()}`
 }
 export const markMine = (zs: number[], score: number) => {
   try { localStorage.setItem(MINE, `${zs.join('.')}|${score}|${hopOut()}`) } catch { /* private mode */ }

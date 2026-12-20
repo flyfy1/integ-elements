@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { BY_Z, CATS, bothNames, loadDetail, type Accent, type Detail as D, type El, type Lang, type State } from '../data'
+import { BY_Z, CATS, STATES, bothNames, catLabel, langPrefix, loadDetail, localName, stateLabel, type Accent, type Detail as D, type El, type Lang, type State } from '../data'
 import { t } from '../i18n'
 import * as audio from '../audio'
 import { Shells } from './Shells'
@@ -160,7 +160,7 @@ export function Detail(p: Props) {
             <div className="dt-badge" ref={badge} onClick={el.z === 14 ? () => offerPortal(badge.current!, card.current!.querySelector<HTMLElement>('.dt-back')!, lang) : undefined}><span className="num">{el.z}</span><span className="sym">{el.s}</span></div>
             <div className="dt-title">
               <h1 id="dt-title" lang="en">{bothNames(el)}</h1>
-              <div className="dt-sub"><Respell rs={el.rs[accent === 'us' ? 0 : 1]} /><span className="helper"><span className="zh-ch">{el.zh}</span> <span className="py">{el.py}</span> · <span className="st-cat"><i style={{ background: cat.hex }} />{lang === 'zh' ? cat.zh : cat.en}</span></span></div>
+              <div className="dt-sub"><Respell rs={el.rs[accent === 'us' ? 0 : 1]} /><span className="helper">{lang === 'zh' || lang === 'en' ? <><span className="zh-ch">{el.zh}</span> <span className="py">{el.py}</span></> : <span>{localName(el, lang)}</span>} · <span className="st-cat"><i style={{ background: cat.hex }} />{catLabel(cat, lang)}</span></span></div>
             </div>
             <button type="button" className={`icon-btn star${p.starred ? ' on' : ''}`} onClick={p.onStar} aria-pressed={p.starred} aria-label={t(lang, 'star')}>
               <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.8z" fill={p.starred ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" /></svg>
@@ -213,7 +213,7 @@ export function Detail(p: Props) {
             {d?.fact ? <section className="dt-fact"><h2>{t(lang, 'fact')}</h2>{d.hook?.from === 'fact' ? <p className="dt-hook">{lang === 'zh' ? d.hook.zh : d.hook.en}</p> : null}<p>{lang === 'zh' ? d.fact.zh : d.fact.en}</p></section> : null}
             {d?.ety ? <section className="dt-ety"><h2>{t(lang, 'etymology')}</h2>{d.hook?.from === 'etymology' ? <p className="dt-hook">{lang === 'zh' ? d.hook.zh : d.hook.en}</p> : null}<p>{lang === 'zh' ? d.ety.zh : d.ety.en}</p></section> : null}
             <section className="dt-facts">
-              <span><StateIcon s={p.state} size={12} /> {lang === 'zh' ? { solid: '固态', liquid: '液态', gas: '气态', unknown: '未知' }[p.state] : p.state} · 25 °C</span>
+              <span><StateIcon s={p.state} size={12} /> {stateLabel(STATES.find(s => s.id === p.state)!, lang)} · 25 °C</span>
               <span>{t(lang, 'melting')} {mpC == null ? t(lang, 'unknown') : `${mpC} °C`}</span>
               <span>{t(lang, 'boiling')} {bpC == null ? t(lang, 'unknown') : `${bpC} °C`}</span>
               {d ? <span>{t(lang, 'period')} {d.period}{d.group ? ` · ${t(lang, 'group')} ${d.group}` : ''}</span> : null}
@@ -236,7 +236,7 @@ export function Detail(p: Props) {
 function Dare({ el, lang }: { el: El; lang: Lang }) {
   const [done, setDone] = useState(false)
   const go = async () => {
-    const url = (how: string) => `https://elements.integ.life${lang === 'zh' ? '/zh' : ''}/element/${el.slug}/?r=${how}${hopOut()}`
+    const url = (how: string) => `https://elements.integ.life${langPrefix(lang)}/element/${el.slug}/?r=${how}${hopOut()}`
     const text = t(lang, 'dareText', { name: el.n })
     let method = ''
     if (navigator.share) {
@@ -263,7 +263,7 @@ function Picture({ el, d, lang }: { el: El; d: D | null; lang: Lang }) {
   return (
     <div className={`pic${loaded ? ' loaded' : ''}`} style={d?.prev ? { backgroundImage: `url(${d.prev})` } : undefined}>
       <img key={el.z} src={`/img/${el.slug}.960.webp`} srcSet={`/img/${el.slug}.480.webp 480w, /img/${el.slug}.960.webp 960w`} sizes="(max-width: 600px) 60vw, 300px"
-        alt={lang === 'zh' ? `${el.zh}（${el.n}）的示意图片` : `Illustration of ${el.n}`} width={960} height={960} decoding="async" onLoad={() => setLoaded(true)} />
+        alt={lang === 'en' ? `Illustration of ${el.n}` : `${localName(el, lang)} (${el.n})`} width={960} height={960} decoding="async" onLoad={() => setLoaded(true)} />
     </div>
   )
 }

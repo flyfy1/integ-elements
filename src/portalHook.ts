@@ -9,7 +9,8 @@ addEventListener('pointerdown', () => void (firstTouch ||= performance.now()), {
 
 let mod: Promise<typeof import('./portal')> | null = null
 /** the symbol was tapped: the chunk counts the taps, checks the caps and maybe shows the label */
-export const offerPortal = (badge: HTMLElement, box: HTMLElement, lang: 'en' | 'zh') => {
+import type { Lang } from './locales'
+export const offerPortal = (badge: HTMLElement, box: HTMLElement, lang: Lang) => {
   // the tap's own time: two quick taps before the chunk arrives still count as two
   const t = performance.now()
   void (mod ||= import('./portal')).then((m) => m.offer(badge, box, lang, t), () => (mod = null))

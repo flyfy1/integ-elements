@@ -8,6 +8,9 @@ import { ROOT, writeAtomic } from './lib/manifest.ts'
 
 type Any = Record<string, any> // eslint-disable-line @typescript-eslint/no-explicit-any
 const els: Any[] = JSON.parse(readFileSync(join(ROOT, 'data/elements.json'), 'utf8'))
+const localeNames: Record<string, { ja?: string; es?: string; id?: string }> = existsSync(join(ROOT, 'data/locales/names.json'))
+  ? (JSON.parse(readFileSync(join(ROOT, 'data/locales/names.json'), 'utf8')).names ?? {})
+  : {}
 const img: Any = existsSync(join(ROOT, 'data/image-manifest.json')) ? JSON.parse(readFileSync(join(ROOT, 'data/image-manifest.json'), 'utf8')) : { assets: {} }
 const aud: Any = existsSync(join(ROOT, 'data/audio-manifest.json')) ? JSON.parse(readFileSync(join(ROOT, 'data/audio-manifest.json'), 'utf8')) : { assets: {} }
 const CATS = ['alkali', 'alkaline-earth', 'transition', 'post-transition', 'metalloid', 'nonmetal', 'halogen', 'noble-gas', 'lanthanide', 'actinide']
@@ -15,11 +18,14 @@ const CATS = ['alkali', 'alkaline-earth', 'transition', 'post-transition', 'meta
 const verified = (e: Any, a: 'us' | 'uk') => e.review.ipa[a] === 'two-source' && e.ipa[a] ? e.ipa[a] : null
 const core = els.map(e => {
   const has = (a: string, k: string) => !!aud.assets[`${a}/${e.slug}.${k}`] && aud.assets[`${a}/${e.slug}.${k}`].qa?.machine !== 'fail'
+  const ln = localeNames[e.slug]
   return {
     z: e.z, s: e.symbol, slug: e.slug, n: e.name.iupac, us: e.name.us, uk: e.name.uk,
     ipa: [verified(e, 'us'), verified(e, 'uk')],
     rs: [verified(e, 'us') ? e.respell.us : '', verified(e, 'uk') ? e.respell.uk : ''],
-    zh: e.zh.name, py: e.zh.pinyin, c: CATS.indexOf(e.category), col: e.col, row: e.row, sh: e.shells,
+    zh: e.zh.name, py: e.zh.pinyin,
+    ...(ln ? { ja: ln.ja, es: ln.es, id: ln.id } : {}),
+    c: CATS.indexOf(e.category), col: e.col, row: e.row, sh: e.shells,
     mp: e.mp_k, bp: e.bp_k, t: e.tricky?.level ?? 0,
     a: ['us', 'uk'].map(a => (has(a, 'name') ? 1 : 0) + (has(a, 'slow') ? 2 : 0) + (has(a, 'sentence') ? 4 : 0)),
     img: img.assets[e.slug] ? 1 : 0,

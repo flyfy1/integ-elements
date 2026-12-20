@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { FamilyBar } from '@integ-life/ui'
-import { BY_SLUG, BY_Z, ELS, search, stateAt, type Accent, type El, type Lang, type State } from './data'
+import { BY_SLUG, BY_Z, ELS, LANGS, LANG_META, langPrefix, localName, search, stateAt, type Accent, type El, type Lang, type State } from './data'
 import { t } from './i18n'
 import * as audio from './audio'
 import * as store from './store'
@@ -19,14 +19,15 @@ type Mode = 'explore' | 'quiz' | 'tricky' | 'practice' | 'about'
 type Route = { lang: Lang; mode: Mode; slug: string | null }
 
 function parse(path: string): Route {
-  const zh = path.startsWith('/zh/') || path === '/zh'
-  const rest = path.replace(/^\/zh/, '').replace(/^\/+|\/+$/g, '')
+  const m = /^\/(zh|ja|es|id)(?:\/|$)/.exec(path)
+  const lang: Lang = m ? (m[1] as Lang) : 'en'
+  const rest = (m ? path.slice(m[0].length) : path).replace(/^\/+|\/+$/g, '')
   const [a, b] = rest.split('/')
-  if (a === 'element' && b && BY_SLUG.has(b)) return { lang: zh ? 'zh' : 'en', mode: 'explore', slug: BY_SLUG.get(b)!.slug }
-  if (a === 'quiz' || a === 'tricky' || a === 'practice' || a === 'about') return { lang: zh ? 'zh' : 'en', mode: a, slug: null }
-  return { lang: zh ? 'zh' : 'en', mode: 'explore', slug: null }
+  if (a === 'element' && b && BY_SLUG.has(b)) return { lang, mode: 'explore', slug: BY_SLUG.get(b)!.slug }
+  if (a === 'quiz' || a === 'tricky' || a === 'practice' || a === 'about') return { lang, mode: a, slug: null }
+  return { lang, mode: 'explore', slug: null }
 }
-const pathFor = (r: Route) => (r.lang === 'zh' ? '/zh' : '') + (r.slug ? `/element/${r.slug}/` : r.mode !== 'explore' ? `/${r.mode}/` : '/')
+const pathFor = (r: Route) => langPrefix(r.lang) + (r.slug ? `/element/${r.slug}/` : r.mode !== 'explore' ? `/${r.mode}/` : '/')
 const PAGE: Record<Mode, Page> = { explore: 'Table', quiz: 'Quiz', tricky: 'Tricky', practice: 'Repeat', about: 'About' }
 const useMQ = (q: string) => {
   const [m, setM] = useState(() => matchMedia(q).matches)
@@ -62,7 +63,7 @@ export default function App() {
 
   // ---- persistence, html lang, reduce motion ----
   useEffect(() => { store.save({ ...prog, accent, lang, reduce }) }, [prog, accent, lang, reduce])
-  useEffect(() => { document.documentElement.lang = lang === 'zh' ? 'zh-Hans' : 'en' }, [lang])
+  useEffect(() => { document.documentElement.lang = LANG_META[lang].htmlLang }, [lang])
   useEffect(() => {
     const sys = matchMedia('(prefers-reduced-motion: reduce)')
     const f = () => document.documentElement.classList.toggle('reduce', reduce || sys.matches)
@@ -103,8 +104,8 @@ export default function App() {
     route({ mode: m }); pageView(PAGE[m], pathFor({ lang, mode: m, slug: null }))
     if (m === 'tricky') track('tricky_open')
   }
-  const switchLang = () => {
-    const l: Lang = lang === 'en' ? 'zh' : 'en'
+  const switchLang = (l: Lang) => {
+    if (l === lang) return
     setLang(l); route({ lang: l, slug: detail ? BY_Z.get(detail.z)!.slug : null }, true); track('lang_switch', { to: l })
   }
   const switchAccent = (a: Accent) => {
@@ -280,7 +281,7 @@ export default function App() {
   ) : null
   const links = (
     <div className="ctl-links">
-      <a href={lang === 'zh' ? '/zh/about/' : '/about/'} onClick={ev => { ev.preventDefault(); go('about') }}>{t(lang, 'about')}</a>
+      <a href={`${langPrefix(lang)}/about/`} onClick={ev => { ev.preventDefault(); go('about') }}>{t(lang, 'about')}</a>
       <label className="tog"><input type="checkbox" checked={reduce} onChange={ev => setReduce(ev.target.checked)} /> {t(lang, 'reduce')}</label>
       <button type="button" className="linkish" onClick={() => setHelp(true)}>{t(lang, 'shortcuts')} <kbd>?</kbd></button>
     </div>
@@ -288,8 +289,8 @@ export default function App() {
   // @integ-life/ui 0.8.2 family shell: the product switcher replaces the old "More from Integ Life" menu; language lives in the bar.
   // No accounts (no Sign in) and no appearance (the app is dark-only). Search, tabs, accent and heard count stay in the app's own row below.
   const familyBar = (
-    <FamilyBar product="elements" name="Say the Elements" homeHref={lang === 'zh' ? '/zh/' : '/'} onHome={() => go('explore')} locale={lang} appearance={false}
-      language={{ value: lang, options: [{ value: 'en', label: 'English' }, { value: 'zh', label: '中文' }], onChange: v => { if (v !== lang) switchLang() } }} />
+    <FamilyBar product="elements" name="Say the Elements" homeHref={`${langPrefix(lang)}/`} onHome={() => go('explore')} locale={lang === 'zh' ? 'zh' : 'en'} appearance={false}
+      language={{ value: lang, options: LANGS.map(l => ({ value: l, label: LANG_META[l].native })), onChange: v => { if (v !== lang) switchLang(v as Lang) } }} />
   )
   const controls = (
     <div className="controls">
@@ -388,7 +389,7 @@ export default function App() {
         <main className="d-page">{mode === 'tricky' ? <Tricky lang={lang} accent={accent} onPlay={e => playEl(e, accent, 'name', 'tricky', performance.now())} onOpen={e => openDetail(e.z, null)} /> : mode === 'practice' ? <Practice lang={lang} accent={accent} onAccent={switchAccent} onPlay={(e, k) => playEl(e, accent, k, 'practice', performance.now())} onOpen={e => openDetail(e.z, null)} /> : <About lang={lang} onReset={resetProgress} />}</main>
       )}
       {showTable ? null : <footer className="d-foot">
-        <a href={lang === 'zh' ? '/zh/about/' : '/about/'} onClick={ev => { ev.preventDefault(); go('about') }}>{t(lang, 'about')}</a>
+        <a href={`${langPrefix(lang)}/about/`} onClick={ev => { ev.preventDefault(); go('about') }}>{t(lang, 'about')}</a>
         <label className="tog"><input type="checkbox" checked={reduce} onChange={ev => setReduce(ev.target.checked)} /> {t(lang, 'reduce')}</label>
         <button type="button" className="linkish" onClick={() => setHelp(true)}>{t(lang, 'shortcuts')} <kbd>?</kbd></button>
         <span className="muted">{lang === 'zh' ? '读音经两部词典核对 · 数据来源见「关于」' : 'Pronunciations cross-checked in two dictionaries · sources on About'}</span>
@@ -413,7 +414,7 @@ function PhoneBar({ el, lang, accent, onPlay, onOpen, heardN }: { el: El | null;
         <span className="pb-txt">
           <span className="pb-name" lang="en" key={el.z}>{accent === 'us' ? el.us : el.uk}</span>
           <span className="pb-ipa" lang="en">{el.ipa[a] ? `/${el.ipa[a]}/` : <span className="unv">{t(lang, 'unverified')}</span>}</span>
-          <span className="pb-zh"><span className="zh-ch">{el.zh}</span> {el.py}</span>
+          <span className="pb-zh">{lang === 'zh' ? <><span className="zh-ch">{el.zh}</span> {el.py}</> : localName(el, lang)}</span>
         </span>
       </button>
       <button type="button" className="rbtn main" onClick={() => onPlay('name')} aria-label={t(lang, 'play')}><PlayIcon /></button>

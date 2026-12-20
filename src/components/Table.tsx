@@ -1,5 +1,5 @@
 import { forwardRef, memo, useCallback, useEffect, useImperativeHandle, useRef, type ReactNode } from 'react'
-import { CATS, ELS, type Accent, type El, type Lang, type State } from '../data'
+import { CATS, ELS, catLabel, localName, type Accent, type El, type Lang, type State } from '../data'
 
 export type TableHandle = { ripple: (z: number) => void; tile: (z: number) => HTMLButtonElement | null; focus: (z: number) => void; mark: (z: number, cls: string, ms: number) => void; shimmer: (zs: number[], stagger?: number) => void }
 
@@ -52,7 +52,7 @@ const Tile = memo(function Tile({ el, lang, dim, sel, heard, state, glow, accent
       data-state={state}
       data-fx={fxOf(el, state)}
       style={{ gridColumn: el.col, gridRow: el.row >= 8 ? el.row + 1 : el.row, ['--c' as string]: cat.hex, ['--d' as string]: `${(el.col + el.row) * 12}ms` }}
-      aria-label={`${el.z} ${el.s} ${nm}${lang === 'zh' ? '，' + el.zh : ''}, ${lang === 'zh' ? cat.zh : cat.en.toLowerCase()}`}
+      aria-label={`${el.z} ${el.s} ${nm}${lang !== 'en' ? ', ' + localName(el, lang) : ''}, ${catLabel(cat, lang).toLowerCase()}`}
       tabIndex={-1}
     >
       <span className="glow" aria-hidden="true" />

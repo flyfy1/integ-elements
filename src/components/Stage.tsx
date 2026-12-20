@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { CATS, bothNames, loadDetail, type Accent, type El, type Lang } from '../data'
+import { CATS, LANG_META, bothNames, catLabel, loadDetail, localName, type Accent, type El, type Lang } from '../data'
 import { track } from '../analytics'
 import { t } from '../i18n'
 import * as audio from '../audio'
@@ -70,7 +70,7 @@ export function HookChip({ el, lang, onOpen, className = '' }: { el: El | null; 
   const text = useHook(el, lang)
   if (!el || !text) return null
   return (
-    <button type="button" key={`${el.z}-${lang}`} className={`hook-chip ${className}`} lang={lang === 'zh' ? 'zh-Hans' : 'en'}
+    <button type="button" key={`${el.z}-${lang}`} className={`hook-chip ${className}`} lang={LANG_META[lang].htmlLang}
       onClick={() => { track('hook_open', { element: el.s }, { cap: 20 }); onOpen() }}>
       <Spark /><span>{text}</span>
     </button>
@@ -96,7 +96,7 @@ export function Specimen({ el, lang, className = '' }: { el: El; lang: Lang; cla
   }, [el])
   return (
     <span className={`spec ${className}`} style={{ ['--c' as string]: CATS[el.c].hex }}>
-      {el.img && ready === el.z ? <img key={el.z} src={imgUrl(el)} alt={lang === 'zh' ? `${el.zh}（${el.n}）的示意图片` : `Illustration of ${el.n}`} width={480} height={480} /> : null}
+      {el.img && ready === el.z ? <img key={el.z} src={imgUrl(el)} alt={lang === 'en' ? `Illustration of ${el.n}` : `${localName(el, lang)} (${el.n})`} width={480} height={480} /> : null}
     </span>
   )
 }
@@ -141,7 +141,7 @@ export function Stage({ el, lang, accent, onPlay, onAccent, onDetails }: Props) 
       <div className="st-mid">
         <div className="st-name-row">
           <h2 className="st-name" lang="en" key={el.z}>{el.us !== el.uk ? bothNames(el) : el.n}</h2>
-          <span className="st-cat"><i style={{ background: cat.hex }} />{lang === 'zh' ? cat.zh : cat.en}</span>
+          <span className="st-cat"><i style={{ background: cat.hex }} />{catLabel(cat, lang)}</span>
         </div>
         <Ipa el={el} accent={accent} lang={lang} />
         <div className="st-row2">
