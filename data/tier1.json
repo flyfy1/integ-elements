@@ -1,0 +1,92 @@
+{
+  "aluminium": {
+    "symbol_read": "A-L (/ˌeɪ ˈɛl/, read letter by letter; never pronounced as the word 'Al')",
+    "spelling_variants": {
+      "summary": "British and IUPAC international standard: aluminium (5 syllables). American and Canadian standard: aluminum (4 syllables). The US spelling omits the second 'i', which shifts both the syllable count and the primary stress.",
+      "pairs": [
+        { "label": "UK / IUPAC", "spelling": "aluminium", "ipa": "/ˌæljəˈmɪniəm/", "syllables": 5 },
+        { "label": "US / Canada", "spelling": "aluminum", "ipa": "/əˈluːmɪnəm/", "syllables": 4 }
+      ]
+    },
+    "mispronunciations": [
+      {
+        "wrong": "AL-yoo-MIN-um",
+        "wrong_ipa": "/ˌæljəˈmɪnəm/",
+        "note": "Blends the British opening (al-yoo-) and stress on MIN with the American 4-syllable ending (-um). Use either US /əˈluːmɪnəm/ or UK /ˌæljəˈmɪniəm/."
+      },
+      {
+        "wrong": "a-LOO-mi-nee-um",
+        "wrong_ipa": "/əˈluːmɪniəm/",
+        "note": "Adds the extra British -ee- syllable to the American stress pattern. In American English, stop at four syllables."
+      }
+    ],
+    "examples": [
+      { "context": "Classroom", "text": "In the periodic table, aluminium sits in group 13 just below boron, and its symbol Al comes from the first two letters of the name." },
+      { "context": "Laboratory", "text": "The technician weighed two grams of powdered aluminum on an analytical balance before adding the hydrochloric acid solution." },
+      { "context": "Everyday", "text": "Recycling an aluminum can uses only a fraction of the energy needed to refine new metal from bauxite ore." }
+    ],
+    "etymology_extended": "The name traces back to Latin alumen, meaning 'alum' (a bitter, astringent salt used in dyeing and tanning). In 1808, British chemist Humphry Davy first proposed alumium, then adjusted it to aluminum in 1812; shortly afterward, reviewers urged the -ium ending to match potassium, sodium, and magnesium, creating the modern British and IUPAC form aluminium.",
+    "related_terms": [
+      { "term": "alumina", "hint": "ə-LOO-mi-nə (UK: ə-LYOO-mi-nə) — aluminium oxide (Al₂O₃), the white powder smelted to make the metal." },
+      { "term": "aluminate", "hint": "ə-LOO-mi-nayt — a compound or ion containing aluminium and oxygen, such as sodium aluminate." },
+      { "term": "aluminosilicate", "hint": "ə-loo-mi-no-SIL-i-kayt — minerals (including feldspars and clays) built from aluminium, silicon, and oxygen." }
+    ],
+    "periodic_context": "Atomic number 13, group 13, period 3: a lightweight post-transition metal and the most abundant metal in Earth's crust."
+  },
+  "praseodymium": {
+    "symbol_read": "P-R (/ˌpiː ˈɑːr/, read letter by letter)",
+    "spelling_variants": null,
+    "mispronunciations": [
+      {
+        "wrong": "PRAH-see-oh-DY-mee-um",
+        "wrong_ipa": "/ˌprɑːsioʊˈdaɪmiəm/",
+        "note": "Reads the middle 's' as /s/ instead of /z/ and gives 'y' a long 'eye' sound. The verified US pronunciation is /ˌpreɪzioʊˈdɪmiəm/ (pray-zee-oh-DIM-ee-əm)."
+      },
+      {
+        "wrong": "pray-zee-oh-dim-EE-um",
+        "wrong_ipa": "/ˌpreɪzioʊdɪˈmiːəm/",
+        "note": "Shifts the main stress too close to the end. Keep primary stress on the fourth syllable: DIM (4th of 6 syllables)."
+      }
+    ],
+    "examples": [
+      { "context": "Classroom", "text": "Our chemistry teacher explained that praseodymium is one of the 15 lanthanides placed in the separate row near the bottom of the periodic table." },
+      { "context": "Laboratory", "text": "Engineers added trace amounts of praseodymium to the fluoride glass fiber to test its optical amplification in the 1.3-micrometer band." },
+      { "context": "Everyday", "text": "Didymium safety glasses—which contain both praseodymium and neodymium—protect glassblowers from the bright yellow glare of sodium flames." }
+    ],
+    "etymology_extended": "Austrian chemist Carl Auer von Welsbach separated the substance once called 'didymium' into two new elements in 1885: neodymium ('new twin') and praseodymium ('green twin'). The name combines Ancient Greek πράσινος (prasinos, 'leek-green', referring to the color of its salts) and δίδυμος (didymos, 'twin').",
+    "related_terms": [
+      { "term": "didymium", "hint": "dy-DIM-ee-əm — the historic mixture of praseodymium and neodymium still used in glassblower goggles." },
+      { "term": "neodymium", "hint": "nee-oh-DIM-ee-əm — its sister lanthanide (Z=60), sharing the same -dymium root and stress pattern." },
+      { "term": "praseodymium oxide", "hint": "pray-zee-oh-DIM-ee-əm OK-side — dark brown to black oxide (Pr₆O₁₁) used in ceramic glazes." }
+    ],
+    "periodic_context": "Atomic number 59, lanthanide series (f-block), period 6: a soft, silvery rare-earth metal that slowly develops a green oxide coating in air."
+  },
+  "rhenium": {
+    "symbol_read": "R-E (/ˌɑːr ˈiː/, read letter by letter)",
+    "spelling_variants": null,
+    "mispronunciations": [
+      {
+        "wrong": "REN-ee-um",
+        "wrong_ipa": "/ˈrɛniəm/",
+        "note": "Shortens the first vowel from long /iː/ to short /ɛ/. Both US and UK dictionaries agree on the long vowel: /ˈriːniəm/ (REE-nee-əm)."
+      },
+      {
+        "wrong": "r-HEE-nee-um",
+        "wrong_ipa": "/rəˈhiːniəm/",
+        "note": "Pronounces the 'h' after 'r'. As in 'rhythm' and 'rhino', the 'rh' digraph is simply /r/ with a silent 'h'."
+      }
+    ],
+    "examples": [
+      { "context": "Classroom", "text": "Because the h in rhenium is silent, it rhymes at the start with 'reach' rather than sounding like 'ren' in 'rent'." },
+      { "context": "Laboratory", "text": "In the furnace test, the tungsten-rhenium thermocouple stayed accurate past 2,000 degrees Celsius without becoming brittle." },
+      { "context": "Everyday", "text": "Single-crystal superalloy blades containing rhenium let modern jet engines run hotter and more efficiently on long-haul flights." }
+    ],
+    "etymology_extended": "German chemists Ida Noddack, Walter Noddack, and Otto Berg isolated the element in 1925 and named it after Rhenus, the Latin name for the Rhine river in Europe. It was the last stable (non-radioactive) element to be discovered in nature.",
+    "related_terms": [
+      { "term": "perrhenate", "hint": "pər-REE-nayt — a salt or ion of rhenic acid (ReO₄⁻), commonly encountered as ammonium perrhenate." },
+      { "term": "rhenium diboride", "hint": "REE-nee-əm dye-BOR-ide — an ultra-hard ceramic compound (ReB₂) studied for wear-resistant coatings." },
+      { "term": "Rhine", "hint": "RYN — the European river whose Latin name Rhenus inspired the element's spelling with silent 'h'." }
+    ],
+    "periodic_context": "Atomic number 75, group 7, period 6: a very dense, silvery transition metal with one of the highest melting points of any element."
+  }
+}

@@ -1,6 +1,7 @@
 // prerender + SEO (after `vite build`, free, no network). Writes into dist/:
 //  /, /zh/, /ja/, /es/, /id/, /element/<slug>/ ×118 ×5, /tricky/ /quiz/ /practice/ /about/ (×5),
-//  US-spelling redirects, 404.html, sitemap.xml (with images), robots.txt, manifest.webmanifest, llms.txt, sw.js.
+//  US-spelling redirects, 404.html, sitemap.xml (with per-page lastmod tracking), robots.txt,
+//  manifest.webmanifest, llms.txt, sw.js.
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { createHash } from 'node:crypto'
@@ -16,8 +17,16 @@ const els: Any[] = JSON.parse(readFileSync(join(ROOT, 'data/elements.json'), 'ut
 const localeNames: Record<string, { ja?: string; es?: string; id?: string }> = existsSync(join(ROOT, 'data/locales/names.json'))
   ? (JSON.parse(readFileSync(join(ROOT, 'data/locales/names.json'), 'utf8')).names ?? {})
   : {}
+const tier1: Record<string, Any> = existsSync(join(ROOT, 'data/tier1.json'))
+  ? JSON.parse(readFileSync(join(ROOT, 'data/tier1.json'), 'utf8'))
+  : {}
 const img: Any = existsSync(join(ROOT, 'data/image-manifest.json')) ? JSON.parse(readFileSync(join(ROOT, 'data/image-manifest.json'), 'utf8')) : { assets: {} }
+const aud: Any = existsSync(join(ROOT, 'data/audio-manifest.json')) ? JSON.parse(readFileSync(join(ROOT, 'data/audio-manifest.json'), 'utf8')) : { assets: {} }
+const LASTMOD_PATH = join(ROOT, 'data/lastmod.json')
+const prevLastmod: Record<string, { hash: string; date: string }> = existsSync(LASTMOD_PATH) ? JSON.parse(readFileSync(LASTMOD_PATH, 'utf8')) : {}
+const nextLastmod: Record<string, { hash: string; date: string }> = {}
 const today = new Date().toISOString().slice(0, 10)
+const BASE_LASTMOD = '2026-12-10'
 
 const CAT: Record<string, Record<Lang, string>> = {
   alkali: { en: 'Alkali metal', zh: '碱金属', ja: 'アルカリ金属', es: 'Metal alcalino', id: 'Logam alkali' },
@@ -44,6 +53,7 @@ const esc = (s: string) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'
 const v = (e: Any, a: 'us' | 'uk') => (e.review.ipa[a] === 'two-source' && e.ipa[a] ? e.ipa[a] as string : null)
 const both = (e: Any) => (e.name.us !== e.name.uk ? `${e.name.uk} / ${e.name.us}` : e.name.iupac)
 const audioUrl = (e: Any, a: string, k = '') => `${SITE}/audio/${a}/${e.slug}${k}.mp3`
+const audioQa = (e: Any, a: 'us' | 'uk') => aud.assets?.[`${a}/${e.slug}.name`]?.qa?.machine ?? 'pass'
 const ipaPhrase = (e: Any) => {
   const us = v(e, 'us'), uk = v(e, 'uk')
   if (us && uk && us === uk) return `/${us}/ (US and UK)`
@@ -55,7 +65,25 @@ const localName = (e: Any, lang: Lang): string => {
   return localeNames[e.slug]?.[lang] || e.name.iupac
 }
 
-function page(o: { subPath: string; lang: Lang; title: string; desc: string; og: string; ogAlt: string; jsonld: unknown[]; body: string; keywords?: string }) {
+function trackLastmod(path: string, bodyHash: string): string {
+  const prev = prevLastmod[path]
+  if (prev && prev.hash === bodyHash) {
+    nextLastmod[path] = prev
+    return prev.date
+  }
+  const date = prev ? today : (existsSync(LASTMOD_PATH) ? today : BASE_LASTMOD)
+  nextLastmod[path] = { hash: bodyHash, date }
+  return date
+}
+
+// Keep static footers on element/home pages topically focused (home + knowledge only).
+// Unrelated game/toy sister links live on the About page.
+const FOOTER_SISTERS = SISTERS.filter(x => x.id === 'home' || x.id === 'visual')
+const sisterFooter = (lang: Lang) => `<footer id="static-foot"><p>${SISTER_TITLE[lang]}${lang === 'zh' || lang === 'ja' ? '：' : ':'} ${FOOTER_SISTERS.map(x => `<a href="${x.url}">${esc(sisterName(x, lang))}</a>`).join(' ')}</p></footer>`
+const SAME_AS = FOOTER_SISTERS.map(x => x.url)
+const ORG = { '@type': 'Organization', name: 'Integ Life', url: 'https://integ.life/', sameAs: SAME_AS }
+
+function page(o: { subPath: string; lang: Lang; title: string; desc: string; og: string; ogAlt: string; jsonld: unknown[]; body: string; keywords?: string }): string {
   const path = `${langPrefix(o.lang)}${o.subPath}`
   const url = SITE + path
   const alternates = LANGS.map(l => `<link rel="alternate" hreflang="${LANG_META[l].hreflang}" href="${SITE}${langPrefix(l)}${o.subPath}" />`).join('\n    ')
@@ -88,19 +116,17 @@ function page(o: { subPath: string; lang: Lang; title: string; desc: string; og:
   const dir = join(DIST, path)
   mkdirSync(dir, { recursive: true })
   writeFileSync(join(dir, 'index.html'), html)
+  const contentHash = createHash('sha256').update(o.title + '\n' + o.desc + '\n' + o.body).digest('hex').slice(0, 16)
+  return trackLastmod(path, contentHash)
 }
 
-const STATIC_CSS = `<style>.js #static,.js #static-foot{display:none}#static-foot{max-width:760px;margin:0 auto;padding:0 20px 40px;font:14px/1.6 system-ui,sans-serif;color:#93A0BD}#static-foot a{color:#7CF5D4;margin-right:14px}#static{max-width:760px;margin:0 auto;padding:24px 20px 60px;font:16px/1.6 system-ui,sans-serif;color:#EAF0FF}#static a{color:#7CF5D4}#static img{max-width:100%;height:auto;border-radius:12px}#static .ipa{font-family:'Noto Sans','Lucida Grande',sans-serif}#static ul.els{columns:3;padding-left:18px}</style>`
-
-const sisterFooter = (lang: Lang) => `<footer id="static-foot"><p>${SISTER_TITLE[lang]}${lang === 'zh' || lang === 'ja' ? '：' : ':'} ${SISTERS.map(x => `<a href="${x.url}">${esc(sisterName(x, lang))}</a>`).join(' ')}</p></footer>`
-const SAME_AS = SISTERS.filter(x => x.id === 'games' || x.id === 'visual').map(x => x.url)
-const ORG = { '@type': 'Organization', name: 'Integ Life', url: 'https://integ.life/', sameAs: SAME_AS }
+const STATIC_CSS = `<style>.js #static,.js #static-foot{display:none}#static-foot{max-width:760px;margin:0 auto;padding:0 20px 40px;font:14px/1.6 system-ui,sans-serif;color:#93A0BD}#static-foot a{color:#7CF5D4;margin-right:14px}#static{max-width:760px;margin:0 auto;padding:24px 20px 60px;font:16px/1.6 system-ui,sans-serif;color:#EAF0FF}#static a{color:#7CF5D4}#static img{max-width:100%;height:auto;border-radius:12px}#static .ipa{font-family:'Noto Sans','Lucida Grande',sans-serif}#static ul.els{columns:3;padding-left:18px}#static table{width:100%;border-collapse:collapse;margin:12px 0;font-size:14px}#static th,#static td{border:1px solid #26324d;padding:6px 8px;text-align:left}#static th{background:#0f172a}#static .qa-note{color:#fbbf24;font-size:13px}</style>`
 
 const UI = {
   backHome: { en: '← Say the Elements: the periodic table that talks', zh: '← 元素怎么读：会发音的元素周期表', ja: '← 元素の英語発音：音で聴く周期表', es: '← Pronuncia los Elementos: tabla periódica con audio', id: '← Ucapkan Nama Unsur: tabel periodik bersuara' },
   backTable: { en: 'Back to the table', zh: '回到周期表', ja: '周期表に戻る', es: 'Volver a la tabla', id: 'Kembali ke tabel' },
   slow: { en: 'slow', zh: '慢速', ja: 'ゆっくり', es: 'lento', id: 'lambat' },
-  unverified: { en: 'not verified', zh: '读音未核实', ja: '発音未確認', es: 'sin verificar', id: 'belum terverifikasi' },
+  unverified: { en: 'IPA not verified', zh: '读音未核实', ja: '発音未確認', es: 'sin verificar', id: 'belum terverifikasi' },
   example: { en: 'Example', zh: '例句', ja: '例文', es: 'Ejemplo', id: 'Contoh' },
   traps: { en: 'Watch out', zh: '容易读错', ja: '注意点', es: 'Ojo con esto', id: 'Waspada' },
   fact: { en: 'Did you know', zh: '你知道吗', ja: '豆知識', es: '¿Sabías que…?', id: 'Tahukah kamu' },
@@ -113,13 +139,74 @@ const UI = {
   about: { en: 'About and sources', zh: '关于与来源', ja: 'このサイトについて', es: 'Acerca de', id: 'Tentang dan sumber' },
 } satisfies Record<string, Record<Lang, string>>
 
+const audioBlock = (e: Any, a: 'us' | 'uk', lang: Lang) => {
+  const ipa = v(e, a)
+  const qa = audioQa(e, a)
+  const qaWarn = qa !== 'pass'
+    ? ` <span class="qa-note">${lang === 'zh' ? '（自动转写提示：建议人工复听）' : '(automated check flagged this clip for review)'}</span>`
+    : ''
+  const nameA = a === 'us' ? e.name.us : e.name.uk
+  const label = a === 'us' ? 'US' : 'UK'
+  return `<p lang="en"><strong>${label} (${esc(nameA)})</strong>: ${ipa ? `<span class="ipa">/${esc(ipa)}/</span> · ${esc(e.respell[a])}` : `<em>${esc(UI.unverified[lang])}</em>`} <audio controls preload="none" src="/audio/${a}/${e.slug}.mp3"></audio> <a href="/audio/${a}/${e.slug}.slow.mp3">${esc(UI.slow[lang])}</a>${qaWarn}</p>`
+}
+
+const syllableTable = (e: Any, t1: Any | undefined) => {
+  const rows: string[] = []
+  for (const a of ['us', 'uk'] as const) {
+    const ipa = v(e, a)
+    const sylls: string[] = e.syllables?.[a] ?? []
+    const stressIdx = e.syllables?.stress?.[a]
+    if (!ipa && !sylls.length) {
+      rows.push(`<tr><td>${a === 'us' ? 'American (US)' : 'British (UK)'}</td><td colspan="4"><em>IPA not yet verified by two dictionaries</em></td></tr>`)
+      continue
+    }
+    const sylStr = sylls.length ? sylls.join(' · ') : '—'
+    const stressLabel = sylls.length && typeof stressIdx === 'number'
+      ? `${stressIdx + 1}${['st', 'nd', 'rd'][stressIdx] ?? 'th'} of ${sylls.length}`
+      : '—'
+    rows.push(`<tr><td>${a === 'us' ? 'American (US)' : 'British (UK)'}</td><td class="ipa">${esc(sylStr)}</td><td>${sylls.length || '—'}</td><td>${stressLabel}</td><td class="ipa">${ipa ? `/${esc(ipa)}/` : '—'} (${esc(e.respell[a] || '—')})</td></tr>`)
+  }
+  const symRow = t1?.symbol_read ? `<p><strong>Element symbol (${esc(e.symbol)}):</strong> ${esc(t1.symbol_read)} · Atomic number ${e.z}.</p>` : `<p><strong>Element symbol:</strong> ${esc(e.symbol)} · Atomic number ${e.z}.</p>`
+  return `${symRow}<table><thead><tr><th>Accent</th><th>Syllables</th><th>Count</th><th>Primary stress</th><th>IPA &amp; respelling</th></tr></thead><tbody>${rows.join('')}</tbody></table>`
+}
+
+// Honest accent commitment for English <title> and meta description (P0-1)
+function enTitleFor(e: Any) {
+  const us = !!v(e, 'us'), uk = !!v(e, 'uk')
+  const name = both(e)
+  if (us && uk) return [`How to pronounce ${name}: pronunciation audio, US & UK IPA`, `How to pronounce ${name}: US & UK pronunciation`].find(t => t.length <= 65) ?? `How to pronounce ${name}`
+  if (us) return [`How to pronounce ${name}: audio & verified US IPA`, `How to pronounce ${name}: US IPA & audio`].find(t => t.length <= 65) ?? `How to pronounce ${name}`
+  if (uk) return [`How to pronounce ${name}: audio & verified UK IPA`, `How to pronounce ${name}: UK IPA & audio`].find(t => t.length <= 65) ?? `How to pronounce ${name}`
+  return [`How to pronounce ${name}: US & UK audio (IPA unverified)`, `How to pronounce ${name}: pronunciation audio`].find(t => t.length <= 65) ?? `How to pronounce ${name}`
+}
+
+function enDescFor(e: Any) {
+  const us = v(e, 'us'), uk = v(e, 'uk')
+  const name = both(e)
+  if (us && uk) {
+    const lead = `${name} pronunciation: ${ipaPhrase(e)}, said ${e.respell.us}.`
+    const tails = [` Hear element ${e.z} (${e.symbol}) in American and British audio, with slow speed and examples.`, ` Hear element ${e.z} (${e.symbol}) in US and UK audio.`, ` US & UK audio for element ${e.z}.`]
+    return lead + (tails.find(t => (lead + t).length <= 160) ?? tails[2])
+  }
+  if (us) {
+    const lead = `${name} pronunciation (US): /${us}/, said ${e.respell.us}.`
+    return `${lead} UK IPA not yet verified; audio clips provided for element ${e.z} (${e.symbol}).`
+  }
+  if (uk) {
+    const lead = `${name} pronunciation (UK): /${uk}/, said ${e.respell.uk}.`
+    return `${lead} US IPA not yet verified; audio clips provided for element ${e.z} (${e.symbol}).`
+  }
+  return `Hear ${name} (element ${e.z}, ${e.symbol}) in US and UK audio. Dictionary IPA is not yet verified by two independent sources.`
+}
+
 // ---------- element pages ----------
-const sitemap: { loc: string; img?: string; alt?: string }[] = []
+const sitemap: { loc: string; lastmod: string; img?: string; alt?: string }[] = []
 for (const [i, e] of els.entries()) {
   const prev = els[(i + 117) % 118], next = els[(i + 1) % 118]
   const us = v(e, 'us'), uk = v(e, 'uk')
   const hasImg = !!img.assets[e.slug]
   const ipaTxt = ipaPhrase(e)
+  const t1 = tier1[e.slug]
   const related = els.filter(x => x.slug !== e.slug && (e.group != null ? x.group === e.group : x.category === e.category))
 
   for (const lang of LANGS) {
@@ -130,83 +217,150 @@ for (const [i, e] of els.entries()) {
     const cat = CAT[e.category][lang]
 
     let title = ''
-    let descBase = ''
-    let h1 = ''
-    let intro = ''
+    let desc = ''
     let keywords = ''
     let faq: { q: string; a: string }[] = []
-    let relatedTitle = ''
+    let body = ''
 
     if (lang === 'en') {
-      title = [`How to pronounce ${both(e)}: pronunciation audio, US & UK IPA`, `How to pronounce ${both(e)}: US & UK pronunciation`].find(t => t.length <= 65) ?? `How to pronounce ${both(e)}`
-      const enLead = `${both(e)} pronunciation: ${ipaTxt || 'not yet verified'}${us ? `, said ${e.respell.us}` : ''}.`
-      const enTails = [` Hear element ${e.z} (${e.symbol}) in American and British audio, with a slow version and an example sentence.`, ` Hear element ${e.z} (${e.symbol}) in US and UK audio, slow version and example sentence.`, ` US and UK audio for element ${e.z} (${e.symbol}).`]
-      descBase = enLead + (enTails.find(t => (enLead + t).length <= 160) ?? enTails[2])
-      h1 = `How to pronounce ${both(e)}`
-      intro = `Element ${e.z}, symbol ${e.symbol}, ${cat.toLowerCase()}. Chinese: ${e.zh.name} (${e.zh.pinyin}).`
-      keywords = `${e.name.iupac} pronunciation, how to say ${e.name.iupac}, ${e.name.iupac} IPA, ${e.symbol} element`
-      relatedTitle = e.group != null ? `Pronounce other group ${e.group} elements` : `Pronounce other ${cat.toLowerCase()}s`
+      const name = both(e)
+      title = enTitleFor(e)
+      desc = enDescFor(e)
+      keywords = `${e.name.iupac} pronunciation, how to say ${e.name.iupac}, ${e.name.iupac} syllables, ${e.symbol} element`
+      const relatedTitle = e.group != null ? `Pronounce other group ${e.group} elements` : `Pronounce other ${cat.toLowerCase()}s`
       faq = [
-        { q: `How do you pronounce ${both(e)}?`, a: ipaTxt ? `${ipaTxt}${us ? `, said ${e.respell.us} (stress on the capital letters)` : ''}.` : 'Its pronunciation is not yet confirmed by two dictionaries.' },
-        ...(e.tricky?.traps?.[0] && (us || uk) ? [{ q: `Is it ${e.tricky.traps[0].wrong}?`, a: `No. ${e.tricky.traps[0].why_en}` }] : []),
-        { q: `What is ${both(e)} in Chinese?`, a: `${e.zh.name} (${e.zh.pinyin}). Symbol ${e.symbol}, atomic number ${e.z}.` },
+        { q: `How do you pronounce ${name}?`, a: us && uk ? `${ipaTxt}${e.respell.us ? `, said ${e.respell.us}` : ''}.` : us ? `Verified US IPA is /${us}/ (${e.respell.us}). UK IPA is not yet confirmed by two dictionaries.` : uk ? `Verified UK IPA is /${uk}/ (${e.respell.uk}). US IPA is not yet confirmed by two dictionaries.` : 'Its IPA is not yet confirmed by two independent dictionaries; audio recordings are provided above.' },
+        ...(t1?.mispronunciations?.[0]
+          ? [{ q: `Is ${name} pronounced ${t1.mispronunciations[0].wrong}?`, a: `No. ${t1.mispronunciations[0].note}` }]
+          : e.tricky?.traps?.[0] && (us || uk)
+            ? [{ q: `Is it ${e.tricky.traps[0].wrong}?`, a: `No. ${e.tricky.traps[0].why_en}` }]
+            : []),
+        ...(t1?.spelling_variants ? [{ q: `What is the difference between ${e.name.uk} and ${e.name.us}?`, a: t1.spelling_variants.summary }] : []),
       ]
+      const trapsHtml = t1?.mispronunciations?.length
+        ? `<h2>Common mispronunciations of ${esc(name)}</h2><ul>${t1.mispronunciations.map((m: Any) => `<li><s lang="en">${esc(m.wrong)}</s> <span class="ipa">${esc(m.wrong_ipa)}</span> — ${esc(m.note)}</li>`).join('')}</ul>`
+        : e.tricky?.traps?.length
+          ? `<h2>Common mispronunciations of ${esc(name)}</h2>${e.tricky.traps.map((t: Any) => `<p><s lang="en">${esc(t.wrong)}</s> ${esc(t.why_en)}</p>`).join('')}`
+          : ''
+      const examplesHtml = t1?.examples?.length
+        ? `<h2>Example sentences with ${esc(name)}</h2><ul>${t1.examples.map((ex: Any) => `<li><strong>${esc(ex.context)}:</strong> ${esc(ex.text)}</li>`).join('')}</ul>`
+        : e.sentence
+          ? `<h2>Example sentence with ${esc(name)}</h2><p lang="en">${esc(e.sentence.us)}</p>`
+          : ''
+      const spellingHtml = t1?.spelling_variants
+        ? `<h2>Spelling variants: ${esc(e.name.uk)} vs ${esc(e.name.us)}</h2><p>${esc(t1.spelling_variants.summary)}</p><ul>${t1.spelling_variants.pairs.map((p: Any) => `<li><strong>${esc(p.label)}:</strong> ${esc(p.spelling)} — <span class="ipa">${esc(p.ipa)}</span> (${p.syllables} syllables)</li>`).join('')}</ul>`
+        : ''
+      const relatedTermsHtml = t1?.related_terms?.length
+        ? `<h2>Related terms and compounds</h2><ul>${t1.related_terms.map((rt: Any) => `<li><strong>${esc(rt.term)}</strong>: ${esc(rt.hint)}</li>`).join('')}</ul>`
+        : ''
+      const ctxHtml = t1?.periodic_context
+        ? `<h2>${esc(name)} in the periodic table</h2><p>${esc(t1.periodic_context)}</p>`
+        : ''
+
+      body = `${STATIC_CSS}
+<nav><a href="/">${esc(UI.backHome.en)}</a> · <a href="/tricky/">Tricky element names</a> · <a href="/quiz/">Listening quiz</a></nav>
+<article>
+<h1>How to pronounce ${esc(name)}</h1>
+<p>Element ${e.z}, symbol ${esc(e.symbol)}, ${esc(cat.toLowerCase())}. (Chinese name: ${esc(e.zh.name)}, ${esc(e.zh.pinyin)}.)</p>
+<h2>${esc(e.name.us)} pronunciation in American English</h2>
+${audioBlock(e, 'us', 'en')}
+<h2>${esc(e.name.uk)} pronunciation in British English</h2>
+${audioBlock(e, 'uk', 'en')}
+<h2>Syllables and stress in ${esc(name)}</h2>
+${syllableTable(e, t1)}
+${spellingHtml}
+${hasImg ? `<img src="/img/${e.slug}.960.webp" width="480" height="480" alt="${esc(`Illustration of ${e.name.iupac}`)}" loading="lazy">` : ''}
+${trapsHtml}
+${examplesHtml}
+${e.fact ? `<h2>Facts about ${esc(name)}</h2><p>${esc(e.fact.en)}</p>` : ''}
+${(t1?.etymology_extended || e.etymology) ? `<h2>Origin of the name ${esc(name)}</h2><p>${esc(t1?.etymology_extended || e.etymology.en)}</p>` : ''}
+${relatedTermsHtml}
+${ctxHtml}
+<h2>Frequently asked questions about ${esc(name)}</h2>${faq.map(f => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`).join('')}
+${related.length ? `<h2>${esc(relatedTitle)}</h2><p>${related.map(x => `<a href="/element/${x.slug}/">${esc(`${x.name.iupac} pronunciation`)}</a>`).join(' · ')}</p>` : ''}
+<p><a href="/element/${prev.slug}/">← ${esc(prev.name.iupac)}</a> · <a href="/element/${next.slug}/">${esc(next.name.iupac)} →</a> · <a href="/tricky/">All tricky names</a> · <a href="/quiz/">Take the quiz</a> · <a href="/about/">Sources &amp; methodology</a></p>
+</article>`
     } else if (lang === 'zh') {
       title = `${e.zh.name} ${both(e)} 英文怎么读：音标、美音英音发音 | 元素怎么读`
-      descBase = `${e.zh.name}（${e.zh.pinyin}，${e.z} 号元素 ${e.symbol}）的英文名 ${both(e)} 怎么读：${ipaTxt || '读音待核实'}${e.respell.us && us ? `，读作 ${e.respell.us}` : ''}。美音、英音、慢速和例句录音。`
-      h1 = `${e.zh.name} ${both(e)} 英文怎么读`
-      intro = `${e.z} 号元素，符号 ${e.symbol}，${cat}。中文名 ${e.zh.name}（${e.zh.pinyin}）。`
+      desc = `${e.zh.name}（${e.zh.pinyin}，${e.z} 号元素 ${e.symbol}）的英文名 ${both(e)} 怎么读：${ipaTxt || '读音待核实'}${e.respell.us && us ? `，读作 ${e.respell.us}` : ''}。美音、英音、慢速和例句录音。`
       keywords = `${e.zh.name}英文, ${e.name.iupac} 怎么读, ${e.name.iupac} 发音, ${e.name.iupac} 音标, 元素英文读音`
-      relatedTitle = e.group != null ? `同族元素（第 ${e.group} 族）的读音` : `其他${cat}的读音`
+      const relatedTitle = e.group != null ? `同族元素（第 ${e.group} 族）的读音` : `其他${cat}的读音`
       faq = [
         { q: `${both(e)} 怎么读？`, a: ipaTxt ? `${ipaTxt}。${us ? `重音在 ${e.respell.us} 的大写部分。` : ''}` : '这个元素名的读音还没有两部词典共同确认。' },
         ...(e.tricky?.traps?.[0] && (us || uk) ? [{ q: `${both(e)} 是读成 ${e.tricky.traps[0].wrong} 吗？`, a: `不是。${e.tricky.traps[0].why_zh}` }] : []),
         { q: `${e.zh.name}的英文是什么？`, a: `${e.zh.name}（${e.zh.pinyin}）的英文名是 ${both(e)}，元素符号 ${e.symbol}，原子序数 ${e.z}。` },
       ]
-    } else if (lang === 'ja') {
-      title = `${ln}（${both(e)}）の英語発音：音声・IPA | 元素の英語発音`
-      descBase = `${ln}（原子番号 ${e.z}、記号 ${e.symbol}）の英語名 ${both(e)} の発音：${ipaTxt || '発音未確認'}${us ? `（${e.respell.us}）` : ''}。米音・英音・ゆっくり再生・例文音声を収録。`
-      h1 = `${ln}（${both(e)}）の英語発音`
-      intro = `原子番号 ${e.z}、元素記号 ${e.symbol}、${cat}。日本語名：${ln}。`
-      keywords = `${ln} 英語, ${e.name.iupac} 発音, ${e.name.iupac} 読み方, 元素 英語 発音, ${e.symbol}`
-      relatedTitle = e.group != null ? `同じ第 ${e.group} 族の元素の英語発音` : `ほかの${cat}の英語発音`
-      faq = [
-        { q: `${ln} は英語でどう発音しますか？`, a: ipaTxt ? `${both(e)}：${ipaTxt}${us ? `（${e.respell.us}、大文字がアクセント）` : ''}。` : `この元素名（${both(e)}）の発音記号は 2 つの辞書で未確認です。` },
-        ...(e.tricky?.traps?.[0] && (us || uk) ? [{ q: `${e.tricky.traps[0].wrong} と読むのは正しいですか？`, a: `いいえ。${e.tricky.traps[0].why_en}` }] : []),
-        { q: `${ln} の元素記号と原子番号は？`, a: `元素記号は ${e.symbol}、原子番号は ${e.z} です。` },
-      ]
-    } else if (lang === 'es') {
-      title = `Cómo pronunciar ${both(e)} (${ln}) en inglés | Pronuncia los Elementos`
-      descBase = `Pronunciación en inglés de ${ln} (${both(e)}, elemento ${e.z}, símbolo ${e.symbol}): ${ipaTxt || 'sin verificar'}${us ? `, ${e.respell.us}` : ''}. Audio en inglés de EE. UU. y R. U., lento y con ejemplo.`
-      h1 = `Cómo pronunciar ${both(e)} (${ln}) en inglés`
-      intro = `Elemento ${e.z}, símbolo ${e.symbol}, ${cat.toLowerCase()}. En español: ${ln}.`
-      keywords = `cómo pronunciar ${e.name.iupac}, ${ln} en inglés, pronunciación ${e.name.iupac}, tabla periódica inglés, ${e.symbol}`
-      relatedTitle = e.group != null ? `Otros elementos del grupo ${e.group}` : `Otros ${cat.toLowerCase()}s`
-      faq = [
-        { q: `¿Cómo se pronuncia ${ln} (${both(e)}) en inglés?`, a: ipaTxt ? `${ipaTxt}${us ? `, como ${e.respell.us} (sílaba tónica en mayúsculas)` : ''}.` : 'Su pronunciación aún no está confirmada por dos diccionarios.' },
-        ...(e.tricky?.traps?.[0] && (us || uk) ? [{ q: `¿Se dice ${e.tricky.traps[0].wrong}?`, a: `No. ${e.tricky.traps[0].why_en}` }] : []),
-        { q: `¿Cómo se dice ${ln} en inglés?`, a: `${both(e)} (símbolo ${e.symbol}, número atómico ${e.z}).` },
-      ]
+      body = `${STATIC_CSS}
+<nav><a href="/zh/">${esc(UI.backHome.zh)}</a> · <a href="/zh/tricky/">易错元素</a> · <a href="/zh/quiz/">听音测验</a></nav>
+<article>
+<h1>${esc(`${e.zh.name} ${both(e)} 英文怎么读`)}</h1>
+<p>${esc(`${e.z} 号元素，符号 ${e.symbol}，${cat}。中文名 ${e.zh.name}（${e.zh.pinyin}）。`)}</p>
+<h2>${esc(e.zh.name)}（${esc(both(e))}）美音与英音发音</h2>
+${audioBlock(e, 'us', 'zh')}
+${audioBlock(e, 'uk', 'zh')}
+${hasImg ? `<img src="/img/${e.slug}.960.webp" width="480" height="480" alt="${esc(`${e.zh.name}（${e.name.iupac}）的示意图片`)}" loading="lazy">` : ''}
+${e.sentence ? `<h2>例句</h2><p lang="en">${esc(e.sentence.us)}</p><p>${esc(e.sentence.zh)}</p>` : ''}
+${e.tricky?.traps?.length ? `<h2>中文学习者容易读错的地方</h2>${e.tricky.traps.map((t: Any) => `<p><s lang="en">${esc(t.wrong)}</s> ${esc(t.why_zh)}</p>`).join('')}` : ''}
+${e.fact ? `<h2>你知道吗</h2><p>${esc(e.fact.zh)}</p>` : ''}
+${e.etymology ? `<h2>名字的来历</h2><p>${esc(e.etymology.zh)}</p>` : ''}
+<h2>常见问题</h2>${faq.map(f => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`).join('')}
+${related.length ? `<h2>${esc(relatedTitle)}</h2><p>${related.map(x => `<a href="/zh/element/${x.slug}/">${esc(`${x.zh.name} ${x.name.iupac}`)}</a>`).join(' · ')}</p>` : ''}
+<p><a href="/zh/element/${prev.slug}/">← ${esc(prev.zh.name)}</a> · <a href="/zh/element/${next.slug}/">${esc(next.zh.name)} →</a> · <a href="/zh/tricky/">易错列表</a> · <a href="/zh/about/">方法论与来源</a></p>
+</article>`
     } else {
-      title = `Cara mengucapkan ${both(e)} (${ln}) dalam bahasa Inggris`
-      descBase = `Pelafalan bahasa Inggris ${ln} (${both(e)}, unsur ${e.z}, lambang ${e.symbol}): ${ipaTxt || 'belum terverifikasi'}${us ? `, ${e.respell.us}` : ''}. Audio aksen AS & UK, lambat, dan contoh kalimat.`
-      h1 = `Cara mengucapkan ${both(e)} (${ln}) dalam bahasa Inggris`
-      intro = `Unsur ${e.z}, lambang ${e.symbol}, ${cat.toLowerCase()}. Bahasa Indonesia: ${ln}.`
-      keywords = `cara baca ${e.name.iupac}, ${ln} bahasa inggris, pelafalan ${e.name.iupac}, tabel periodik bahasa inggris, ${e.symbol}`
-      relatedTitle = e.group != null ? `Unsur lain di golongan ${e.group}` : `${cat} lainnya`
-      faq = [
-        { q: `Bagaimana cara mengucapkan ${ln} (${both(e)}) dalam bahasa Inggris?`, a: ipaTxt ? `${ipaTxt}${us ? `, dibaca ${e.respell.us} (tekanan pada huruf kapital)` : ''}.` : 'Pelafalannya belum dikonfirmasi oleh dua kamus.' },
-        ...(e.tricky?.traps?.[0] && (us || uk) ? [{ q: `Apakah dibaca ${e.tricky.traps[0].wrong}?`, a: `Tidak. ${e.tricky.traps[0].why_en}` }] : []),
-        { q: `Apa bahasa Inggrisnya ${ln}?`, a: `${both(e)} (lambang ${e.symbol}, nomor atom ${e.z}).` },
-      ]
+      // ja, es, id (honest accent claims)
+      const accSummary = us && uk ? ipaTxt : us ? `US /${us}/ (UK IPA not verified)` : uk ? `UK /${uk}/ (US IPA not verified)` : UI.unverified[lang]
+      if (lang === 'ja') {
+        title = `${ln}（${both(e)}）の英語発音：音声${us || uk ? '・IPA' : ''} | 元素の英語発音`
+        desc = `${ln}（原子番号 ${e.z}、記号 ${e.symbol}）の英語名 ${both(e)} の発音：${accSummary}。米音・英音・ゆっくり再生・例文音声を収録。`
+        keywords = `${ln} 英語, ${e.name.iupac} 発音, ${e.name.iupac} 読み方, 元素 英語 発音, ${e.symbol}`
+        faq = [
+          { q: `${ln} は英語でどう発音しますか？`, a: us || uk ? `${both(e)}：${accSummary}。` : `この元素名（${both(e)}）の発音記号は 2 つの辞書で未確認です。` },
+          ...(e.tricky?.traps?.[0] && (us || uk) ? [{ q: `${e.tricky.traps[0].wrong} と読むのは正しいですか？`, a: `いいえ。${e.tricky.traps[0].why_en}` }] : []),
+          { q: `${ln} の元素記号と原子番号は？`, a: `元素記号は ${e.symbol}、原子番号は ${e.z} です。` },
+        ]
+      } else if (lang === 'es') {
+        title = `Cómo pronunciar ${both(e)} (${ln}) en inglés | Pronuncia los Elementos`
+        desc = `Pronunciación en inglés de ${ln} (${both(e)}, elemento ${e.z}, símbolo ${e.symbol}): ${accSummary}. Audio en inglés de EE. UU. y R. U., lento y con ejemplo.`
+        keywords = `cómo pronunciar ${e.name.iupac}, ${ln} en inglés, pronunciación ${e.name.iupac}, tabla periódica inglés, ${e.symbol}`
+        faq = [
+          { q: `¿Cómo se pronuncia ${ln} (${both(e)}) en inglés?`, a: us || uk ? `${accSummary}.` : 'Su pronunciación aún no está confirmada por dos diccionarios.' },
+          ...(e.tricky?.traps?.[0] && (us || uk) ? [{ q: `¿Se dice ${e.tricky.traps[0].wrong}?`, a: `No. ${e.tricky.traps[0].why_en}` }] : []),
+          { q: `¿Cómo se dice ${ln} en inglés?`, a: `${both(e)} (símbolo ${e.symbol}, número atómico ${e.z}).` },
+        ]
+      } else {
+        title = `Cara mengucapkan ${both(e)} (${ln}) dalam bahasa Inggris`
+        desc = `Pelafalan bahasa Inggris ${ln} (${both(e)}, unsur ${e.z}, lambang ${e.symbol}): ${accSummary}. Audio aksen AS & UK, lambat, dan contoh kalimat.`
+        keywords = `cara baca ${e.name.iupac}, ${ln} bahasa inggris, pelafalan ${e.name.iupac}, tabel periodik bahasa inggris, ${e.symbol}`
+        faq = [
+          { q: `Bagaimana cara mengucapkan ${ln} (${both(e)}) dalam bahasa Inggris?`, a: us || uk ? `${accSummary}.` : 'Pelafalannya belum dikonfirmasi oleh dua kamus.' },
+          ...(e.tricky?.traps?.[0] && (us || uk) ? [{ q: `Apakah dibaca ${e.tricky.traps[0].wrong}?`, a: `Tidak. ${e.tricky.traps[0].why_en}` }] : []),
+          { q: `Apa bahasa Inggrisnya ${ln}?`, a: `${both(e)} (lambang ${e.symbol}, nomor atom ${e.z}).` },
+        ]
+      }
+      const h1 = lang === 'ja' ? `${ln}（${both(e)}）の英語発音` : lang === 'es' ? `Cómo pronunciar ${both(e)} (${ln}) en inglés` : `Cara mengucapkan ${both(e)} (${ln}) dalam bahasa Inggris`
+      const intro = lang === 'ja' ? `原子番号 ${e.z}、元素記号 ${e.symbol}、${cat}。日本語名：${ln}。` : lang === 'es' ? `Elemento ${e.z}, símbolo ${e.symbol}, ${cat.toLowerCase()}. En español: ${ln}.` : `Unsur ${e.z}, lambang ${e.symbol}, ${cat.toLowerCase()}. Bahasa Indonesia: ${ln}.`
+      body = `${STATIC_CSS}
+<nav><a href="${pre}/">${esc(UI.backHome[lang])}</a></nav>
+<article>
+<h1>${esc(h1)}</h1>
+<p>${esc(intro)}</p>
+${audioBlock(e, 'us', lang)}
+${audioBlock(e, 'uk', lang)}
+${hasImg ? `<img src="/img/${e.slug}.960.webp" width="480" height="480" alt="${esc(`${ln} (${e.name.iupac})`)}" loading="lazy">` : ''}
+${e.sentence ? `<h2>${esc(UI.example[lang])}</h2><p lang="en">${esc(e.sentence.us)}</p>` : ''}
+${e.tricky?.traps?.length ? `<h2>${esc(UI.traps[lang])}</h2>${e.tricky.traps.map((t: Any) => `<p><s lang="en">${esc(t.wrong)}</s> <span lang="en">${esc(t.why_en)}</span></p>`).join('')}` : ''}
+${e.fact ? `<h2>${esc(UI.fact[lang])}</h2><p lang="en">${esc(e.fact.en)}</p>` : ''}
+${e.etymology ? `<h2>${esc(UI.ety[lang])}</h2><p lang="en">${esc(e.etymology.en)}</p>` : ''}
+<h2>${esc(UI.faq[lang])}</h2>${faq.map(f => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`).join('')}
+${related.length ? `<p>${related.map(x => `<a href="${pre}/element/${x.slug}/">${esc(`${localName(x, lang)} ${x.name.iupac}`)}</a>`).join(' · ')}</p>` : ''}
+<p><a href="${pre}/element/${prev.slug}/">← ${esc(localName(prev, lang))}</a> · <a href="${pre}/element/${next.slug}/">${esc(localName(next, lang))} →</a> · <a href="${pre}/">${esc(UI.backTable[lang])}</a></p>
+</article>`
     }
-
-    const fact = e.fact ? (zh ? e.fact.zh : e.fact.en) : ''
-    const desc = (lang === 'en' || lang === 'zh') && fact && `${descBase} ${fact}`.length <= 160 ? `${descBase}${zh ? '' : ' '}${fact}` : descBase
 
     const ld: unknown[] = [
       {
-        '@context': 'https://schema.org', '@type': 'DefinedTerm', name: both(e), alternateName: Array.from(new Set([e.symbol, ln, e.zh.name])), termCode: e.symbol,
+        '@context': 'https://schema.org', '@type': 'DefinedTerm', name: both(e), alternateName: Array.from(new Set([e.symbol, ln, ...(lang === 'en' ? [] : [e.zh.name])])), termCode: e.symbol,
         description: `${lang === 'zh' ? '原子序数' : lang === 'ja' ? '原子番号' : lang === 'es' ? 'Número atómico' : lang === 'id' ? 'Nomor atom' : 'Chemical element, atomic number'} ${e.z}. ${ipaTxt}`.trim(),
         url: SITE + pre + subPath, inLanguage: LANG_META[lang].htmlLang,
         inDefinedTermSet: { '@type': 'DefinedTermSet', name: SITE_NAME[lang], url: SITE + (pre ? pre + '/' : '/') },
@@ -218,27 +372,8 @@ for (const [i, e] of els.entries()) {
       { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
     ]
 
-    const sen = e.sentence
-    const body = `${STATIC_CSS}
-<nav><a href="${pre ? pre + '/' : '/'}">${esc(UI.backHome[lang])}</a></nav>
-<article>
-<h1>${esc(h1)}</h1>
-<p>${esc(intro)}</p>
-<ul>
-${(['us', 'uk'] as const).map(a => `<li lang="en">${a === 'us' ? 'US' : 'UK'} ${esc(a === 'us' ? e.name.us : e.name.uk)}: ${v(e, a) ? `<span class="ipa">/${esc(v(e, a)!)}/</span> ${esc(e.respell[a])}` : esc(UI.unverified[lang])} <audio controls preload="none" src="/audio/${a}/${e.slug}.mp3"></audio> <a href="/audio/${a}/${e.slug}.slow.mp3">${esc(UI.slow[lang])}</a></li>`).join('\n')}
-</ul>
-${hasImg ? `<img src="/img/${e.slug}.960.webp" width="480" height="480" alt="${esc(`${ln} (${e.name.iupac})`)}" loading="lazy">` : ''}
-${sen ? `<h2>${esc(UI.example[lang])}</h2><p lang="en">${esc(sen.us)}</p>${zh ? `<p>${esc(sen.zh)}</p>` : ''}` : ''}
-${e.tricky?.traps?.length ? `<h2>${esc(UI.traps[lang])}</h2>${e.tricky.traps.map((t: Any) => `<p><s lang="en">${esc(t.wrong)}</s> <span${zh ? '' : ' lang="en"'}>${esc(zh ? t.why_zh : t.why_en)}</span></p>`).join('')}` : ''}
-${e.fact ? `<h2>${esc(UI.fact[lang])}</h2><p${zh ? '' : ' lang="en"'}>${esc(zh ? e.fact.zh : e.fact.en)}</p>` : ''}
-${e.etymology ? `<h2>${esc(UI.ety[lang])}</h2><p${zh ? '' : ' lang="en"'}>${esc(zh ? e.etymology.zh : e.etymology.en)}</p>` : ''}
-<h2>${esc(UI.faq[lang])}</h2>${faq.map(f => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`).join('')}
-${related.length ? `<h2>${esc(relatedTitle)}</h2><p>${related.map(x => `<a href="${pre}/element/${x.slug}/">${esc(lang === 'en' ? `${x.name.iupac} pronunciation` : `${localName(x, lang)} ${x.name.iupac}`)}</a>`).join(' · ')}</p>` : ''}
-<p><a href="${pre}/element/${prev.slug}/">← ${esc(lang === 'en' ? prev.name.iupac : localName(prev, lang))}</a> · <a href="${pre}/element/${next.slug}/">${esc(lang === 'en' ? next.name.iupac : localName(next, lang))} →</a> · <a href="${pre ? pre + '/' : '/'}">${esc(UI.backTable[lang])}</a></p>
-</article>`
-
-    page({ subPath, lang, title, desc: desc.slice(0, 300), og: `/og/${e.slug}.jpg`, ogAlt: `${both(e)} pronunciation card`, jsonld: ld, body, keywords })
-    sitemap.push({ loc: SITE + pre + subPath, img: hasImg ? `${SITE}/img/${e.slug}.960.webp` : undefined, alt: e.name.iupac })
+    const lm = page({ subPath, lang, title, desc: desc.slice(0, 300), og: `/og/${e.slug}.jpg`, ogAlt: `${both(e)} pronunciation card`, jsonld: ld, body, keywords })
+    sitemap.push({ loc: SITE + pre + subPath, lastmod: lm, img: hasImg ? `${SITE}/img/${e.slug}.960.webp` : undefined, alt: e.name.iupac })
   }
 }
 
@@ -257,7 +392,7 @@ for (const [from, to] of [['aluminum', 'aluminium'], ['cesium', 'caesium'], ['su
 const HOME_META: Record<Lang, { title: string; desc: string; keywords: string; faq: [string, string][] }> = {
   en: {
     title: 'Say the Elements: hear every element in US and UK English',
-    desc: 'A periodic table that talks: tap any of the 118 elements to hear its English name in American and British voices, with IPA, Chinese names and a listening quiz. Free.',
+    desc: 'A periodic table that talks: tap any of the 118 elements to hear its English name in American and British voices, with verified IPA and a listening quiz. Free.',
     keywords: 'element pronunciation, periodic table pronunciation, how to pronounce elements, chemical element names audio, IPA, US UK',
     faq: [
       ['How do you pronounce the names of the chemical elements?', 'Tap any element on the table to hear its name in American and British English, at normal and slow speed, with an example sentence. IPA comes from dictionaries and is shown only when two sources agree.'],
@@ -312,13 +447,13 @@ const MODES: Record<Lang, [string, string, string, string][]> = {
     ['tricky', 'Tricky element names to pronounce | Say the Elements', 'The element names learners most often get wrong: stress, silent letters and look-alike names, with IPA and audio.', 'Tricky element names'],
     ['quiz', 'Element pronunciation listening quiz | Say the Elements', 'Hear an element name, then tap it on the periodic table. Ten questions from the first 20, common 40, tricky ones or all 118.', 'Listening quiz'],
     ['practice', 'Listen and repeat: say the element names | Say the Elements', 'One element at a time: hear it in a US or UK voice, see the stressed syllable and IPA, record yourself and compare.', 'Listen and repeat'],
-    ['about', 'About and sources | Say the Elements', "Where the IPA, Chinese names, pinyin and data come from: Oxford Learner's, Longman, Wiktionary, CMU, PubChem, Unihan.", 'About'],
+    ['about', 'About & methodology | Say the Elements', "How we verify IPA across two dictionaries, generate synthetic audio transparently, check every clip, and correct mistakes. Built by Integ Life.", 'About & methodology'],
   ],
   zh: [
     ['tricky', '易错的元素英文名 | 元素怎么读', '中文母语者最容易读错的元素英文名：重音、不发音的字母和容易混淆的名字，附音标和录音。', '易错的元素名'],
     ['quiz', '元素英文听音测验 | 元素怎么读', '听一个元素的英文名，然后在周期表上点出来。10 道题，可选前 20 个、常见 40 个、易错的或全部 118 个。', '听音测验'],
     ['practice', '元素英文跟读练习 | 元素怎么读', '一次一个元素：听美音或英音，看音节重音和音标，录下自己的读音再对比。', '跟读练习'],
-    ['about', '关于与数据来源 | 元素怎么读', '音标、中文名、拼音和数据的来源：牛津、朗文、维基词典、CMU、PubChem、Unihan、全国科技名词委。', '关于'],
+    ['about', '关于与方法论 | 元素怎么读', '音标双词典核对标准、合成音频透明说明、自动转写检查流程、纠错方式与 Integ Life 作品。', '关于与方法论'],
   ],
   ja: [
     ['tricky', '間違えやすい元素の英語名 | 元素の英語発音', '英語の発音で特に間違えやすい元素名を、アクセントや発音記号・音声付きで一覧表示。', '間違えやすい元素名'],
@@ -345,6 +480,23 @@ const listHtml = (lang: Lang) => {
   return `<ul class="els">${els.map(e => `<li><a href="${pre}/element/${e.slug}/">${e.z} ${esc(e.symbol)} ${esc(both(e))}${lang === 'en' ? '' : ' ' + esc(localName(e, lang))}</a></li>`).join('')}</ul>`
 }
 
+const aboutBody = (lang: Lang, desc2: string, h1: string) => {
+  const pre = langPrefix(lang)
+  const otherLinks = `<h2>${esc(SISTER_TITLE[lang])}</h2><ul>${SISTERS.map(s => `<li><a href="${s.url}">${esc(sisterName(s, lang))}</a> — ${esc(s.about)}</li>`).join('')}</ul>`
+  if (lang === 'zh') {
+    return `${STATIC_CSS}<h1>${esc(h1)}</h1><p>${esc(desc2)}</p>
+<h2>音标核实方法</h2><p>每个音标来自牛津高阶（Oxford Learner's Dictionaries）、朗文（Longman）、柯林斯（Collins）、维基词典（Wiktionary，经 kaikki.org）和 CMU 发音词典。只有两部独立词典一致时才标为「已核实」并展示 IPA；其余标为「未核实」，不在标题中虚标。</p>
+<h2>音频制作与检查</h2><p>本站全部语音均为 ElevenLabs 合成音频（美音 Jessica、英音 Lily），非真人录音。每段音频都经过自动转写比对，未完全匹配或存疑的片段在页面上标出，待人工复听。</p>
+<h2>发现错误如何纠正</h2><p>如果你发现某元素读音、音标或事实有误，可通过 GitHub 仓库 <code>flyfy1/integ-elements</code> 提交 issue。本站由 Integ Life 独立维护。</p>
+${otherLinks}<p><a href="${pre}/">${esc(UI.backTable[lang])}</a></p>`
+  }
+  return `${STATIC_CSS}<h1>${esc(h1)}</h1><p>${esc(desc2)}</p>
+<h2>How IPA pronunciations are verified</h2><p>Every IPA transcription is cross-checked against Oxford Learner's Dictionaries, Longman (LDOCE), Collins English Dictionary, Wiktionary (via kaikki.org), and CMUdict. An IPA transcription is shown as verified only when two independent sources agree; otherwise it is marked <em>IPA not verified</em> and excluded from page-title claims.</p>
+<h2>How the audio is made and checked</h2><p>All audio clips on this site are synthetic speech generated with ElevenLabs ("Jessica" for American English, "Lily" for British English)—they are not human studio recordings. Every clip is transcribed back and compared against the element name; recordings flagged as weak or uncertain carry a visible review note on the element page.</p>
+<h2>How to report an error</h2><p>If you spot an incorrect stress mark, audio glitch, or factual error, open an issue on GitHub (<code>flyfy1/integ-elements</code>) with the element name and source. Say the Elements is built and maintained by <a href="https://integ.life/">Integ Life</a>.</p>
+${otherLinks}<p><a href="${pre || ''}/">${esc(UI.backTable[lang])}</a></p>`
+}
+
 for (const lang of LANGS) {
   const pre = langPrefix(lang)
   const meta = HOME_META[lang]
@@ -355,25 +507,30 @@ for (const lang of LANGS) {
     { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: meta.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
   ]
   const body = `${STATIC_CSS}<h1>${esc(SITE_NAME[lang])}</h1><p>${esc(meta.desc)}</p>${meta.faq.map(([q, a]) => `<h2>${esc(q)}</h2><p>${esc(a)}</p>`).join('')}<h2>${esc(UI.all118[lang])}</h2>${listHtml(lang)}<p><a href="${pre}/tricky/">${esc(UI.tricky[lang])}</a> · <a href="${pre}/quiz/">${esc(UI.quiz[lang])}</a> · <a href="${pre}/practice/">${esc(UI.practice[lang])}</a> · <a href="${pre}/about/">${esc(UI.about[lang])}</a></p>`
-  page({ subPath: '/', lang, title: meta.title, desc: meta.desc, og: '/og.png', ogAlt: 'Say the Elements periodic table', jsonld: ld, body, keywords: meta.keywords })
-  sitemap.push({ loc: SITE + (pre ? pre + '/' : '/') })
+  const lm = page({ subPath: '/', lang, title: meta.title, desc: meta.desc, og: '/og.png', ogAlt: 'Say the Elements periodic table', jsonld: ld, body, keywords: meta.keywords })
+  sitemap.push({ loc: SITE + (pre ? pre + '/' : '/'), lastmod: lm })
 
   for (const [m, title2, desc2, h1] of MODES[lang]) {
     const subPath = `/${m}/`
-    page({
+    const body2 = m === 'about'
+      ? aboutBody(lang, desc2, h1)
+      : `${STATIC_CSS}<h1>${esc(h1)}</h1><p>${esc(desc2)}</p>${(m === 'tricky' || m === 'practice') ? `<ul>${els.filter(e => e.tricky?.level >= 2).map(e => `<li><a href="${pre}/element/${e.slug}/">${esc(lang === 'en' ? `How to pronounce ${both(e)}` : `${localName(e, lang)} ${both(e)}`)}</a>: <span${lang === 'zh' ? '' : ' lang="en"'}>${esc(lang === 'zh' ? e.tricky.traps[0].why_zh : e.tricky.traps[0].why_en)}</span></li>`).join('')}</ul>` : ''}<p><a href="${pre ? pre + '/' : '/'}">${esc(UI.backTable[lang])}</a></p>`
+    const lm2 = page({
       subPath, lang, title: title2, desc: desc2, og: '/og.png', ogAlt: 'Say the Elements',
       jsonld: [{ '@context': 'https://schema.org', '@type': 'WebPage', name: title2, description: desc2, url: `${SITE}${pre}${subPath}`, inLanguage: LANG_META[lang].htmlLang }],
-      body: `${STATIC_CSS}<h1>${esc(h1)}</h1><p>${esc(desc2)}</p>${(m === 'tricky' || m === 'practice') ? `<ul>${els.filter(e => e.tricky?.level >= 2).map(e => `<li><a href="${pre}/element/${e.slug}/">${esc(both(e))}</a>: <span${lang === 'zh' ? '' : ' lang="en"'}>${esc(lang === 'zh' ? e.tricky.traps[0].why_zh : e.tricky.traps[0].why_en)}</span></li>`).join('')}</ul>` : ''}<p><a href="${pre ? pre + '/' : '/'}">${esc(UI.backTable[lang])}</a></p>`,
+      body: body2,
     })
-    sitemap.push({ loc: `${SITE}${pre}${subPath}` })
+    sitemap.push({ loc: `${SITE}${pre}${subPath}`, lastmod: lm2 })
   }
 }
+
+writeFileSync(LASTMOD_PATH, JSON.stringify(nextLastmod, null, 2) + '\n')
 writeFileSync(join(DIST, '404.html'), readFileSync(join(DIST, 'index.html'), 'utf8').replace(/<link rel="canonical"[^>]*>/, '').replace('index, follow', 'noindex'))
 
 // ---------- sitemap, robots, manifest, llms.txt ----------
 writeFileSync(join(DIST, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
-${sitemap.map(s => `  <url><loc>${s.loc}</loc><lastmod>${today}</lastmod>${s.img ? `<image:image><image:loc>${s.img}</image:loc></image:image>` : ''}</url>`).join('\n')}
+${sitemap.map(s => `  <url><loc>${s.loc}</loc><lastmod>${s.lastmod}</lastmod>${s.img ? `<image:image><image:loc>${s.img}</image:loc></image:image>` : ''}</url>`).join('\n')}
 </urlset>
 `)
 const BOTS = ['Googlebot', 'Google-Extended', 'Bingbot', 'GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'PerplexityBot', 'CCBot', 'Applebot-Extended']
@@ -386,13 +543,13 @@ writeFileSync(join(DIST, 'llms.txt'), `# Say the Elements (元素怎么读)
 Languages:
 ${LANGS.map(l => `- ${LANG_META[l].native} (${LANG_META[l].htmlLang}): ${SITE}${langPrefix(l) || ''}/`).join('\n')}
 
-IPA is shown only when two independent dictionaries agree (Oxford Learner's, Longman, Wiktionary, CMUdict); "unverified" marks the rest. Full sourced data: ${SITE}/elements.json
+IPA is shown only when two independent dictionaries agree (Oxford Learner's, Longman, Collins, Wiktionary, CMUdict); "unverified" marks the rest. Audio is synthetic (ElevenLabs). Full sourced data: ${SITE}/elements.json
 
 ## Elements
 ${els.map(e => `- ${both(e)} (${e.symbol}, ${e.z}): US ${v(e, 'us') ? '/' + v(e, 'us') + '/' : 'unverified'}; UK ${v(e, 'uk') ? '/' + v(e, 'uk') + '/' : 'unverified'}; 中文 ${e.zh.name} ${e.zh.pinyin}; ${SITE}/element/${e.slug}/`).join('\n')}
 
 ## Other sites by Integ Life
-${SISTERS.map(x => `- [${x.en}](${x.url}): ${x.about}`).join('\n')}
+${FOOTER_SISTERS.map(x => `- [${x.en}](${x.url}): ${x.about}`).join('\n')}
 `)
 
 writeFileSync(join(DIST, 'indexnow-key.txt'), '2e54bfce938efe206b762b76dd049cd8')
